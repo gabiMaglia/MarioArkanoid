@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { ANIMS, AUDIO, IMAGES, SPRITESHEETS } from '../config/assets.js';
 import { FONT_FAMILY, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants.js';
+import { warmBatchShaders } from '../systems/shaderWarmup.js';
 
 const BAR = { width: 320, height: 28, pad: 4 };
 
@@ -23,6 +24,7 @@ export default class PreloadScene extends Phaser.Scene {
 
   create() {
     this.createAnimations();
+    warmBatchShaders(this.game.renderer);
     this.scene.start(SCENES.MENU);
   }
 
