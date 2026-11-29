@@ -38,9 +38,15 @@ export const PADDLE = {
 export const BALL = {
   // Pelota perdida: pasa de esta altura (el piso del mundo no rebota).
   LOST_Y: 590,
-  LAUNCH_SPEED_Y: -500,
-  LAUNCH_SPREAD_X: 150,
+  // Rapidez progresiva (px/s): ver systems/speed.js.
+  SPEED: { base: 420, perBrick: 2, perLevel: 30, cap: 650 },
+  // Saque: desvio maximo respecto de la vertical.
+  LAUNCH_SPREAD_DEG: 17,
+  PADDLE_MAX_ANGLE_DEG: 60,
   SCALE: 1.2,
+  // Textura 18x20: el cuerpo circular se centra en el frame.
+  BODY_RADIUS: 9,
+  BODY_OFFSET: { x: 0, y: 1 },
 };
 
 export const COINS = {

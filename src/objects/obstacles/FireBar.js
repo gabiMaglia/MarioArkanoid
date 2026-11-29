@@ -53,7 +53,7 @@ class FireBar {
   update(dt) {
     this.angle += this.omega * (dt / 1000);
     this.#sync();
-    if (this.ball?.body?.enable) this.checkBall(this.ball);
+    if (this.ball?.body?.enable && this.checkBall(this.ball)) this.ball.bounceOffWall();
   }
 
   /** Rebota la pelota contra los circulos; true si hubo rebote en este frame. */

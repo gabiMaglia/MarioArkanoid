@@ -12,7 +12,7 @@ export default class MovingCloud {
   }
 
   attach(ball) {
-    this.scene.physics.add.collider(ball, this.sprite);
+    this.scene.physics.add.collider(ball, this.sprite, () => ball.bounceOffWall());
   }
 
   update() {

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { COINS, SCENES, TIMING } from '../config/constants.js';
+import { BALL, COINS, SCENES, TIMING } from '../config/constants.js';
+import { speedFor } from '../systems/speed.js';
 import { LEVELS } from '../data/levels.js';
 import Ball from '../objects/Ball.js';
 import BrickField from '../objects/BrickField.js';
@@ -41,9 +42,17 @@ export default class GameScene extends Phaser.Scene {
     this.ball = new Ball(this);
     this.ball.stickTo(this.paddle);
 
+    this.bricksBroken = 0;
+    this.ball.setSpeed(this.currentSpeed());
+
     this.obstacles.forEach((obstacle) => obstacle.attach(this.ball));
     this.physics.add.collider(this.ball, this.paddle, () => this.ball.bounceOffPaddle(this.paddle));
     this.physics.add.collider(this.ball, this.bricks.group, (_ball, brick) => this.onBrickHit(brick));
+
+    // Paredes del mundo: cuentan para el detector de trabas.
+    const onWorldBounds = (body) => body === this.ball.body && this.ball.bounceOffWall();
+    this.physics.world.on('worldbounds', onWorldBounds);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.physics.world.off('worldbounds', onWorldBounds));
 
     // TODO T-026: reemplazar por systems/InputController (teclado + puntero)
     this.cursors = this.input.keyboard.createCursorKeys();
@@ -66,10 +75,17 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
+  currentSpeed() {
+    return speedFor({ ...BALL.SPEED, bricksBroken: this.bricksBroken, level: this.levelNumber });
+  }
+
   onBrickHit(brick) {
     if (!this.flow.is(STATES.PLAYING)) return;
+    this.ball.bounceOffBrick();
     const broken = this.bricks.hit(brick);
     if (!broken) return;
+    this.bricksBroken += 1;
+    this.ball.setSpeed(this.currentSpeed());
     this.state.addScore(broken.points);
     this.shards.burst(broken.shard, broken.x, broken.y);
     // TODO T-024: el sistema unificado de power-ups y monedas reemplaza este bloque.

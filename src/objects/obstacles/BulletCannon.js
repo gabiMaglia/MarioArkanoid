@@ -20,7 +20,10 @@ export default class BulletCannon {
 
   attach(ball) {
     // Un solo collider de grupo, no uno por bala.
-    this.scene.physics.add.collider(ball, this.bullets, (_ball, bullet) => bullet.body.setGravityY(100));
+    this.scene.physics.add.collider(ball, this.bullets, (_ball, bullet) => {
+      bullet.body.setGravityY(100);
+      ball.bounceOffWall();
+    });
   }
 
   fire() {
