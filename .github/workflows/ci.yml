@@ -18,3 +18,14 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
+      # Smoke headless sobre dist/ (el build de arriba). El navegador se cachea por version de
+      # playwright-core del lock; las dependencias del sistema (--with-deps) se instalan siempre.
+      - name: Version de playwright-core
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright-core'].version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run smoke
