@@ -18,6 +18,9 @@ export const IMAGES = {
   cannon: 'images/levelScenes/level2/canonball.png',
   bullet: 'images/levelScenes/level2/bullet.png',
   fireBar: 'images/levelScenes/level3/lvl3firetrap.png',
+  // Claves exactas que usa el sistema de power-ups (T-024).
+  bigUp: 'images/PowerUps/bigUp.png',
+  '1Up': 'images/PowerUps/1Up.png',
   brick1: 'images/bricks/brick1.png',
   brick2: 'images/bricks/brick2.png',
   brick3Shard: 'images/bricks/brick3simple.png',

@@ -3,7 +3,7 @@ import globals from 'globals';
 import importPlugin from 'eslint-plugin-import';
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', 'public/**', 'scenes/**', 'components/**', 'index.js'] },
+  { ignores: ['dist/**', 'node_modules/**', 'public/**'] },
   js.configs.recommended,
   {
     files: ['src/**/*.js'],
