@@ -49,7 +49,7 @@ export const COINS = {
   POINTS: 50,
   LIFETIME_MS: 260,
   POOL_SIZE: 8,
-  SCALE: 0.17,
+  SCALE: 0.5,
 };
 
 export const TIMING = {

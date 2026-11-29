@@ -27,7 +27,7 @@ export default class BulletCannon {
     const bullet = this.bullets.get(this.x, this.y);
     if (!bullet) return;
     bullet.enableBody(true, this.x, this.y, true, true);
-    bullet.setScale(0.1).setFlipX(this.direction > 0).setImmovable(true);
+    bullet.setScale(0.5).setFlipX(this.direction > 0).setImmovable(true);
     bullet.body.setGravityY(0);
     bullet.setVelocity(this.direction * BULLET_SPEED, 0);
   }

@@ -28,7 +28,7 @@ export const IMAGES = {
 };
 
 export const SPRITESHEETS = {
-  coin: { url: 'images/extra/coin.png', frameWidth: 172, frameHeight: 221 },
+  coin: { url: 'images/extra/coin.png', frameWidth: 58, frameHeight: 75 },
   fireball: { url: 'images/levelScenes/level1/fireball.png', frameWidth: 18, frameHeight: 20 },
   brick3: { url: 'images/bricks/brick3Sprite.png', frameWidth: 59, frameHeight: 38 },
   brick4: { url: 'images/bricks/brick4Sprite.png', frameWidth: 59, frameHeight: 38 },

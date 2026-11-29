@@ -25,7 +25,7 @@ export const LEVELS = [
   },
   {
     background: { key: 'bgLevel2', x: 400, y: 300 },
-    paddle: { key: 'paddle2', scale: 0.1, flipY: true, alpha: 0.85 },
+    paddle: { key: 'paddle2', scale: 0.5, flipY: true, alpha: 0.85 },
     // Las nubes de los bordes son decorado; la fisica usa estos limites (T-020 los refinara).
     bounds: { x: 38, y: 70, width: 724, height: 530 },
     grid: { x: 106, y: 100, ...CELL },

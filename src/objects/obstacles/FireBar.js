@@ -1,10 +1,10 @@
 // Barra de fuego giratoria: obstaculo SOLIDO que rebota la pelota (decision del PO).
 // El sprite gira alrededor del pivote de la textura y N cuerpos circulares chicos lo siguen.
-const TEXTURE = { width: 673, height: 520, pivotX: 566, pivotY: 418 };
-const SCALE = 0.1;
+const TEXTURE = { width: 135, height: 104, pivotX: 113.5, pivotY: 83.6 };
+const SCALE = 0.5;
 const FIREBALLS = 7;
 // Distancia entre bolas de fuego en la textura (de la primera, en el pivote, a la ultima).
-const STEP = { x: -86.2, y: -61.3 };
+const STEP = { x: -17.29, y: -12.26 };
 const BODY_RADIUS = 5;
 
 export default class FireBar {
