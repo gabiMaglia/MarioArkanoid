@@ -7,6 +7,7 @@ import {
   rollDrop,
   createPowerUpManager,
 } from '../src/systems/powerUps.js';
+import { POWERUPS } from '../src/config/constants.js';
 
 // PRNG determinista (mulberry32) para fijar la distribucion.
 function seeded(seed) {
@@ -94,4 +95,17 @@ test('reset revierte efectos activos y limpia', () => {
   mgr.reset();
   assert.equal(state.paddleWidthMul, 1);
   assert.deepEqual(mgr.active(), []);
+});
+
+test('ritmo de drops del juego: 1 de cada 4 ladrillos, pesos 60/25/15', () => {
+  assert.equal(POWERUPS.DROP_CHANCE, 0.25);
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(POWERUP_DEFS).map(([id, d]) => [id, d.dropWeight])),
+    { coin: 60, bigUp: 25, oneUp: 15 },
+  );
+  const rng = seeded(7);
+  let drops = 0;
+  const N = 20000;
+  for (let i = 0; i < N; i++) if (rollDrop(rng, { dropChance: POWERUPS.DROP_CHANCE })) drops++;
+  assert.ok(Math.abs(drops / N - 0.25) < 0.01, `tasa ${drops / N}`);
 });

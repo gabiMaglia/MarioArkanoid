@@ -60,7 +60,7 @@ export const BALL = {
 // Los drops (monedas incluidas) los define systems/powerUps.js; aca solo el ritmo de aparicion.
 export const POWERUPS = {
   // Probabilidad de que un ladrillo roto suelte algo.
-  DROP_CHANCE: 0.5,
+  DROP_CHANCE: 0.25,
 };
 
 export const TIMING = {
