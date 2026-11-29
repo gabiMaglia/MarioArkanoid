@@ -70,7 +70,7 @@ export default class GameScene extends Phaser.Scene {
     const intent = this.controls.update(delta, this.paddle);
     this.paddle.setX(intent.targetX);
     this.obstacles.forEach((obstacle) => obstacle.update?.(delta));
-    this.powerUps.tick(time);
+    this.powerUps.tick(this.time.now);
     this.paddle.setWidthMul(this.state.paddleWidthMul);
     this.pickups.update();
 
