@@ -1,4 +1,4 @@
-import { RestartBtn } from '/../components/restartBtn.js'
+import { RestartBtn } from '../components/restartBtn.js'
 
 export default class GameOver extends Phaser.Scene {
     constructor() {
