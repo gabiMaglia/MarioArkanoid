@@ -12,6 +12,7 @@ export const SCENES = {
   GAME_OVER: 'GameOverScene',
   WIN: 'WinScene',
   PAUSE: 'PauseScene',
+  OPTIONS: 'OptionsScene',
 };
 
 // Pedidos de pausa del jugador (HUD, teclado, overlay) hacia el controlador de pausa (game.events).

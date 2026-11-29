@@ -8,6 +8,7 @@ import HudScene from './scenes/HudScene.js';
 import GameOverScene from './scenes/GameOverScene.js';
 import WinScene from './scenes/WinScene.js';
 import PauseScene from './scenes/PauseScene.js';
+import OptionsScene from './scenes/OptionsScene.js';
 import { initPlatform } from './platform/index.js';
 import { createPauseController } from './systems/pauseController.js';
 
@@ -18,7 +19,7 @@ const config = {
   parent: 'container',
   banner: false,
   backgroundColor: '#000000',
-  scene: [BootScene, PreloadScene, MenuScene, GameScene, HudScene, GameOverScene, WinScene, PauseScene],
+  scene: [BootScene, PreloadScene, MenuScene, GameScene, HudScene, GameOverScene, WinScene, PauseScene, OptionsScene],
   physics: { default: 'arcade' },
   scale: {
     mode: Phaser.Scale.FIT,

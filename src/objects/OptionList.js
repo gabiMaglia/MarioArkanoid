@@ -14,9 +14,11 @@ export default class OptionList {
    * @param {{ selectorKey: string, selectorX: number, color: string, initial?: number,
    *   items: { label: string, x: number, y: number, onSelect?: () => void }[] }} config
    */
-  constructor(scene, { selectorKey, selectorX, color, initial = 0, items }) {
+  constructor(scene, { selectorKey, selectorX, color, initial = 0, items, onMove }) {
     this.items = items;
     this.index = initial;
+    this.onMove = onMove;
+    this.texts = [];
 
     this.selector = scene.add.image(selectorX, items[initial].y, selectorKey);
 
@@ -24,6 +26,7 @@ export default class OptionList {
       const text = scene.add
         .text(item.x, item.y, item.label, { fontFamily: FONT_FAMILY, fontSize: '20px', color })
         .setInteractive();
+      this.texts.push(text);
       text.on('pointerover', () => this.select(i));
       text.on('pointerdown', () => item.onSelect?.());
     });
@@ -33,12 +36,19 @@ export default class OptionList {
       up: keyboard.addKey(KeyCodes.UP),
       down: keyboard.addKey(KeyCodes.DOWN),
       space: keyboard.addKey(KeyCodes.SPACE),
+      enter: keyboard.addKey(KeyCodes.ENTER),
     };
   }
 
+  setLabel(index, label) {
+    this.texts[index].setText(label);
+  }
+
   select(index) {
+    const moved = index !== this.index;
     this.index = index;
     this.selector.y = this.items[index].y;
+    if (moved) this.onMove?.(index);
   }
 
   update() {
@@ -47,7 +57,7 @@ export default class OptionList {
       this.select(this.index >= last ? 0 : this.index + 1);
     } else if (JustDown(this.keys.up)) {
       this.select(this.index <= 0 ? last : this.index - 1);
-    } else if (JustDown(this.keys.space)) {
+    } else if (JustDown(this.keys.space) || JustDown(this.keys.enter)) {
       this.items[this.index].onSelect?.();
     }
   }

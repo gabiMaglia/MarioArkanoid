@@ -11,6 +11,7 @@ import { createObstacle } from '../objects/obstacles/index.js';
 import { createPowerUpManager, rollDrop } from '../systems/powerUps.js';
 import { InputController } from '../systems/InputController.js';
 import { GameState } from '../systems/GameState.js';
+import { playSfx } from '../systems/audio.js';
 import { STATES, afterBallLost, afterLevelClear, createStateMachine } from '../systems/levelFlow.js';
 
 // Una sola escena para todos los niveles: el contenido sale de data/levels.js.
@@ -111,14 +112,14 @@ export default class GameScene extends Phaser.Scene {
 
   onPickup(id) {
     this.powerUps.collect(id);
-    this.sound.play('coin', { volume: 0.05, rate: id === 'coin' ? 1.5 : 1 });
+    playSfx(this, 'coin', { volume: 0.05, rate: id === 'coin' ? 1.5 : 1 });
   }
 
   onBallLost() {
     if (!this.flow.transition(STATES.BALL_LOST)) return;
     this.powerUps.reset();
     const lives = this.state.loseLife();
-    this.sound.play('ballLost', { volume: 0.2 });
+    playSfx(this, 'ballLost', { volume: 0.2 });
     this.ball.disableBody(true, true);
     this.physics.pause();
 
