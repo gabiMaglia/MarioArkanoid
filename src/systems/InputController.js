@@ -1,0 +1,94 @@
+import { createInputIntent } from './inputIntent.js';
+
+/**
+ * Adaptador fino Phaser 4 -> inputIntent. Un puntero "dueño" por gesto:
+ * los toques extra (segundo dedo) se ignoran para no pelear con el arrastre.
+ */
+export class InputController {
+  constructor(scene, { paddleMinX, paddleMaxX, keySpeed = 700, followLerp = 1 }) {
+    this.scene = scene;
+    this.intent = createInputIntent({ paddleMinX, paddleMaxX, keySpeed, followLerp });
+
+    const input = scene.input;
+    if (input.manager.pointersTotal < 2) input.addPointer(1); // multitouch: un dedo extra, no mas
+    // Sin esto el navegador scrollea/hace zoom mientras se arrastra.
+    this.canvas = scene.game.canvas;
+    this.prevTouchAction = this.canvas.style.touchAction;
+    this.canvas.style.touchAction = 'none';
+
+    this.keys = input.keyboard.addKeys('LEFT,RIGHT,A,D,SPACE,P,ESC');
+    input.keyboard.addCapture('LEFT,RIGHT,SPACE');
+
+    this.owner = null; // pointer.id que manda
+    this.p = { active: false, x: 0, justDown: false, justUp: false, downTimeMs: 0, moved: false };
+    this.downAt = 0;
+    this.hiddenPause = false;
+
+    this.onDown = (pointer) => {
+      if (this.owner !== null) return; // el mouse es id 0: nunca usar truthiness
+      this.owner = pointer.id;
+      this.downAt = scene.time.now;
+      this.p.justDown = true;
+      this.p.active = true;
+      this.p.x = pointer.x;
+    };
+    this.onMove = (pointer) => {
+      if (pointer.id !== this.owner) return;
+      if (pointer.x !== this.p.x) this.p.moved = true;
+      this.p.x = pointer.x;
+    };
+    this.onUp = (pointer) => {
+      if (pointer.id !== this.owner) return;
+      this.owner = null;
+      this.p.justUp = true;
+      this.p.active = false;
+      this.p.x = pointer.x;
+      this.p.downTimeMs = scene.time.now - this.downAt;
+    };
+    this.onHidden = () => {
+      this.hiddenPause = true;
+    };
+
+    input.on('pointerdown', this.onDown);
+    input.on('pointermove', this.onMove);
+    input.on('pointerup', this.onUp);
+    input.on('pointerupoutside', this.onUp);
+    scene.game.events.on('hidden', this.onHidden); // pestana o app en segundo plano
+    scene.events.once('shutdown', this.destroy, this);
+  }
+
+  /** Llamar una vez por frame desde Scene.update. Devuelve { targetX, launch, pause }. */
+  update(dtMs, paddleX) {
+    const { keys, p } = this;
+    const out = this.intent.update({
+      dtMs,
+      paddleX,
+      keys: {
+        left: keys.LEFT.isDown || keys.A.isDown,
+        right: keys.RIGHT.isDown || keys.D.isDown,
+        launch: keys.SPACE.isDown,
+        pause: keys.P.isDown || keys.ESC.isDown,
+      },
+      pointer: { ...p },
+    });
+    // Los flags de flanco viven un solo frame.
+    p.justDown = p.justUp = p.moved = false;
+    if (this.hiddenPause) {
+      this.hiddenPause = false;
+      out.pause = true;
+    }
+    return out;
+  }
+
+  destroy() {
+    const input = this.scene.input;
+    input.off('pointerdown', this.onDown);
+    input.off('pointermove', this.onMove);
+    input.off('pointerup', this.onUp);
+    input.off('pointerupoutside', this.onUp);
+    this.scene.game.events.off('hidden', this.onHidden);
+    input.keyboard?.removeCapture('LEFT,RIGHT,SPACE');
+    for (const k of Object.values(this.keys)) input.keyboard?.removeKey(k);
+    this.canvas.style.touchAction = this.prevTouchAction;
+  }
+}
