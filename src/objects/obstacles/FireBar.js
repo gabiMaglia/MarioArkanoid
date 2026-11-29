@@ -10,7 +10,7 @@ const DEFAULTS = {
   count: 5,
   radius: 7,
   degPerSec: 50,
-  scale: 0.1,
+  scale: 0.5, // textura optimizada 135x104 -> ~67,5x52 en pantalla
   pivotU: 566 / 673, // pivote dentro de la textura (valores del sprite viejo)
   pivotV: 418 / 520,
   spriteAngleOffset: 0, // ajuste si la barra de la textura no apunta a +X

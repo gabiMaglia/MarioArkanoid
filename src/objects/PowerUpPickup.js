@@ -4,7 +4,7 @@ import { GAME_HEIGHT } from '../config/constants.js';
 
 const POOL_SIZE = 12;
 const FALL_SPEED = 140;
-const COIN_SCALE = 0.17; // el spritesheet de la moneda es 172x221
+const COIN_SCALE = 0.5; // frame de la moneda 58x75; bigUp/1Up (~48 px) van sin escala
 
 /**
  * Pool de pickups que caen. Se recogen al tocar la paleta y se reciclan

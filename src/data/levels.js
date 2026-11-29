@@ -1,7 +1,7 @@
 import { OBSTACLE_TYPES as T } from './obstacleTypes.js';
 
 // Cada nivel es solo datos: agregar uno nuevo no toca codigo.
-//   background: textura y posicion del fondo
+//   background: textura y posicion del fondo (recortada a la zona visible de 800x600)
 //   paddle:     textura y ajustes visuales de la paleta
 //   bounds:     area de juego de la fisica (el borde inferior siempre queda abierto)
 //   grid:       esquina superior izquierda de la grilla de ladrillos y tamano de celda
@@ -13,7 +13,7 @@ const CELL = { cellW: 66, cellH: 44 };
 
 export const LEVELS = [
   {
-    background: { key: 'bgLevel1', x: 400, y: 150 },
+    background: { key: 'bgLevel1', x: 400, y: 300 },
     paddle: { key: 'paddle1' },
     bounds: FULL_SCREEN,
     grid: { x: 113, y: 100, ...CELL },
@@ -24,8 +24,8 @@ export const LEVELS = [
     ],
   },
   {
-    background: { key: 'bgLevel2', x: 400, y: 150 },
-    paddle: { key: 'paddle2', scale: 0.1, flipY: true, alpha: 0.85 },
+    background: { key: 'bgLevel2', x: 400, y: 300 },
+    paddle: { key: 'paddle2', scale: 0.5, flipY: true, alpha: 0.85 },
     // Las nubes de los bordes son decorado; la fisica usa estos limites (T-020 los refinara).
     bounds: { x: 38, y: 70, width: 724, height: 530 },
     grid: { x: 106, y: 100, ...CELL },
@@ -44,7 +44,7 @@ export const LEVELS = [
     ],
   },
   {
-    background: { key: 'bgLevel3', x: 400, y: 200 },
+    background: { key: 'bgLevel3', x: 400, y: 292 },
     paddle: { key: 'paddle1' },
     bounds: FULL_SCREEN,
     grid: { x: 106, y: 100, ...CELL },

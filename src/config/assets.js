@@ -9,9 +9,9 @@ export const IMAGES = {
   arkLogo: 'images/startScene/arkanoidLogo.png',
   selector: 'images/startScene/capeMarioSelector.png',
   gameOver: 'images/gameOverScene/gameOverRed.png',
-  bgLevel1: 'images/levelScenes/level1/backGroundLVL1.png',
-  bgLevel2: 'images/levelScenes/level2/backGroundLVL2.png',
-  bgLevel3: 'images/levelScenes/level3/backGroundLVL3.gif',
+  bgLevel1: 'images/levelScenes/level1/backGroundLVL1.jpg',
+  bgLevel2: 'images/levelScenes/level2/backGroundLVL2.jpg',
+  bgLevel3: 'images/levelScenes/level3/backGroundLVL3.jpg',
   paddle1: 'images/levelScenes/level1/nArk.png',
   paddle2: 'images/levelScenes/level2/level2Ark.png',
   cloud: 'images/levelScenes/level1/cloudLVL1.png',
@@ -28,7 +28,7 @@ export const IMAGES = {
 };
 
 export const SPRITESHEETS = {
-  coin: { url: 'images/extra/coin.png', frameWidth: 172, frameHeight: 221 },
+  coin: { url: 'images/extra/coin.png', frameWidth: 58, frameHeight: 75 },
   fireball: { url: 'images/levelScenes/level1/fireball.png', frameWidth: 18, frameHeight: 20 },
   brick3: { url: 'images/bricks/brick3Sprite.png', frameWidth: 59, frameHeight: 38 },
   brick4: { url: 'images/bricks/brick4Sprite.png', frameWidth: 59, frameHeight: 38 },

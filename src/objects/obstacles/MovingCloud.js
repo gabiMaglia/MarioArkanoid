@@ -6,7 +6,7 @@ export default class MovingCloud {
     this.speed = Math.abs(speed);
     this.dir = Math.sign(speed) || 1;
 
-    this.sprite = scene.physics.add.image(x, y, 'cloud').setScale(0.2).setCollideWorldBounds(true).setImmovable(true);
+    this.sprite = scene.physics.add.image(x, y, 'cloud').setScale(0.5).setCollideWorldBounds(true).setImmovable(true);
     this.sprite.setVelocityX(this.dir * this.speed);
     this.scene = scene;
   }
