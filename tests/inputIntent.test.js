@@ -118,3 +118,39 @@ test('pause por flanco de tecla', () => {
   assert.equal(i.update(frame({ keys: keys({ pause: true }) })).pause, true);
   assert.equal(i.update(frame({ keys: keys({ pause: true }) })).pause, false);
 });
+
+test('mouse de escritorio: la paleta sigue al cursor sin clic', () => {
+  const i = createInputIntent(CFG);
+  const out = i.update(frame({ pointer: ptr({ mouse: true, x: 300, moved: true }) }));
+  assert.equal(out.targetX, 300);
+  assert.equal(out.launch, false);
+});
+
+test('mouse: sin movimiento no se mueve, y respeta el clamp', () => {
+  const i = createInputIntent(CFG);
+  assert.equal(i.update(frame({ pointer: ptr({ mouse: true, x: 10 }) })).targetX, 400);
+  assert.equal(i.update(frame({ pointer: ptr({ mouse: true, x: 10, moved: true }) })).targetX, 50);
+  assert.equal(i.update(frame({ pointer: ptr({ mouse: true, x: 790, moved: true }), paddleX: 50 })).targetX, 750);
+});
+
+test('mouse: el teclado toma el control y al soltar la paleta no salta al cursor', () => {
+  const i = createInputIntent(CFG);
+  i.update(frame({ pointer: ptr({ mouse: true, x: 300, moved: true }), paddleX: 300 }));
+  const k = i.update(frame({ dtMs: 100, keys: keys({ right: true }), pointer: ptr({ mouse: true, x: 300 }), paddleX: 300 }));
+  assert.equal(k.targetX, 360);
+  const rest = i.update(frame({ pointer: ptr({ mouse: true, x: 300 }), paddleX: 360 }));
+  assert.equal(rest.targetX, 360);
+});
+
+test('mouse: clic corto lanza', () => {
+  const i = createInputIntent(CFG);
+  i.update(frame({ pointer: ptr({ mouse: true, active: true, x: 300, justDown: true }) }));
+  const up = i.update(frame({ pointer: ptr({ mouse: true, x: 300, justUp: true, downTimeMs: 80 }) }));
+  assert.equal(up.launch, true);
+});
+
+test('setLimits cambia el clamp en caliente (paleta mas ancha)', () => {
+  const i = createInputIntent(CFG);
+  i.setLimits(100, 700);
+  assert.equal(i.update(frame({ pointer: ptr({ mouse: true, x: 20, moved: true }) })).targetX, 100);
+});

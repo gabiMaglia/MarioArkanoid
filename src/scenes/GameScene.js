@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BALL, COINS, SCENES, TIMING } from '../config/constants.js';
+import { BALL, COINS, PADDLE, SCENES, TIMING } from '../config/constants.js';
 import { speedFor } from '../systems/speed.js';
 import { LEVELS } from '../data/levels.js';
 import Ball from '../objects/Ball.js';
@@ -8,6 +8,7 @@ import BrickShards from '../objects/BrickShards.js';
 import CoinPool from '../objects/CoinPool.js';
 import Paddle from '../objects/Paddle.js';
 import { createObstacle } from '../objects/obstacles/index.js';
+import { InputController } from '../systems/InputController.js';
 import { GameState } from '../systems/GameState.js';
 import { STATES, afterBallLost, afterLevelClear, createStateMachine } from '../systems/levelFlow.js';
 
@@ -54,20 +55,19 @@ export default class GameScene extends Phaser.Scene {
     this.physics.world.on('worldbounds', onWorldBounds);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.physics.world.off('worldbounds', onWorldBounds));
 
-    // TODO T-026: reemplazar por systems/InputController (teclado + puntero)
-    this.cursors = this.input.keyboard.createCursorKeys();
+    this.controls = new InputController(this, { bounds: level.bounds, keySpeed: PADDLE.SPEED });
 
     if (!this.scene.isActive(SCENES.HUD)) this.scene.launch(SCENES.HUD);
   }
 
   update(time, delta) {
-    const axis = (this.cursors.right.isDown ? 1 : 0) - (this.cursors.left.isDown ? 1 : 0);
-    this.paddle.move(axis);
+    const intent = this.controls.update(delta, this.paddle);
+    this.paddle.setX(intent.targetX);
     this.obstacles.forEach((obstacle) => obstacle.update?.(delta));
 
     if (this.flow.is(STATES.READY)) {
       this.ball.stickTo(this.paddle);
-      if (Phaser.Input.Keyboard.JustDown(this.cursors.space) && this.flow.transition(STATES.PLAYING)) {
+      if (intent.launch && this.flow.transition(STATES.PLAYING)) {
         this.ball.launch();
       }
     } else if (this.flow.is(STATES.PLAYING) && this.ball.isLost) {

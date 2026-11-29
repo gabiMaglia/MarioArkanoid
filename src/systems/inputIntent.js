@@ -8,6 +8,8 @@ const FRAME_MS = 1000 / 60;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 export function createInputIntent({ paddleMinX, paddleMaxX, keySpeed, followLerp = 1 }) {
+  let minX = paddleMinX;
+  let maxX = paddleMaxX;
   let dragging = false;
   let startX = 0; // donde apoyo el dedo (para medir el tap)
   let maxTravel = 0;
@@ -18,7 +20,7 @@ export function createInputIntent({ paddleMinX, paddleMaxX, keySpeed, followLerp
   let prevLaunch = false;
   let prevPause = false;
 
-  const fit = (x) => clamp(x, paddleMinX, paddleMaxX);
+  const fit = (x) => clamp(x, minX, maxX);
 
   function update({ dtMs, keys, pointer, paddleX }) {
     const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
@@ -36,13 +38,17 @@ export function createInputIntent({ paddleMinX, paddleMaxX, keySpeed, followLerp
       launch = dragging && pointer.downTimeMs < TAP_MAX_MS && maxTravel < TAP_MAX_PX;
       dragging = false;
     }
-    const pointerActive = dragging && pointer.active;
+    // Mouse de escritorio: la paleta sigue al cursor sin clic (decision de producto).
+    // Touch: arrastre relativo, solo mientras el dedo esta apoyado.
+    const mouse = Boolean(pointer.mouse);
+    const pointerActive = !mouse && dragging && pointer.active;
+    const pointerMoved = mouse ? pointer.moved : pointerActive && pointer.moved;
 
     // Gana la entrada mas reciente; el puntero empata a favor del dedo.
     if (keyActive && !prevKeyActive) lastSource = 'key';
-    if (pointerActive && pointer.moved) lastSource = 'pointer';
+    if (pointerMoved) lastSource = 'pointer';
     if (lastSource === 'key' && !keyActive) lastSource = pointerActive ? 'pointer' : null;
-    if (lastSource === 'pointer' && !pointerActive) lastSource = keyActive ? 'key' : null;
+    if (lastSource === 'pointer' && !mouse && !pointerActive) lastSource = keyActive ? 'key' : null;
     if (lastSource === null) lastSource = keyActive ? 'key' : pointerActive ? 'pointer' : null;
 
     let targetX = paddleX;
@@ -54,7 +60,7 @@ export function createInputIntent({ paddleMinX, paddleMaxX, keySpeed, followLerp
         anchorPaddleX = targetX;
       }
     } else if (lastSource === 'pointer') {
-      const desired = fit(anchorPaddleX + (pointer.x - anchorPointerX));
+      const desired = mouse ? fit(pointer.x) : fit(anchorPaddleX + (pointer.x - anchorPointerX));
       const k = 1 - Math.pow(1 - followLerp, dtMs / FRAME_MS);
       targetX = fit(paddleX + (desired - paddleX) * clamp(k, 0, 1));
     }
@@ -68,5 +74,11 @@ export function createInputIntent({ paddleMinX, paddleMaxX, keySpeed, followLerp
     return { targetX, launch, pause };
   }
 
-  return { update };
+  /** Los limites dependen del ancho de la paleta, que cambia con los power-ups. */
+  function setLimits(min, max) {
+    minX = min;
+    maxX = max;
+  }
+
+  return { update, setLimits };
 }

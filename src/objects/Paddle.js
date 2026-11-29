@@ -13,8 +13,4 @@ export default class Paddle extends Phaser.Physics.Arcade.Image {
     this.body.allowGravity = false;
   }
 
-  /** @param {number} axis -1 izquierda, 0 quieta, 1 derecha */
-  move(axis) {
-    this.setVelocityX(axis * PADDLE.SPEED);
-  }
 }

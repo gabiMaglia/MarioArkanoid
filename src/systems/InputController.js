@@ -5,9 +5,11 @@ import { createInputIntent } from './inputIntent.js';
  * los toques extra (segundo dedo) se ignoran para no pelear con el arrastre.
  */
 export class InputController {
-  constructor(scene, { paddleMinX, paddleMaxX, keySpeed = 700, followLerp = 1 }) {
+  /** `bounds` = area de juego del nivel ({ x, width }); los limites de la paleta salen de su ancho real. */
+  constructor(scene, { bounds, keySpeed = 700, followLerp = 1 }) {
     this.scene = scene;
-    this.intent = createInputIntent({ paddleMinX, paddleMaxX, keySpeed, followLerp });
+    this.bounds = bounds;
+    this.intent = createInputIntent({ paddleMinX: bounds.x, paddleMaxX: bounds.x + bounds.width, keySpeed, followLerp });
 
     const input = scene.input;
     if (input.manager.pointersTotal < 2) input.addPointer(1); // multitouch: un dedo extra, no mas
@@ -20,19 +22,27 @@ export class InputController {
     input.keyboard.addCapture('LEFT,RIGHT,SPACE');
 
     this.owner = null; // pointer.id que manda
-    this.p = { active: false, x: 0, justDown: false, justUp: false, downTimeMs: 0, moved: false };
+    this.p = { active: false, mouse: false, x: 0, justDown: false, justUp: false, downTimeMs: 0, moved: false };
     this.downAt = 0;
     this.hiddenPause = false;
 
     this.onDown = (pointer) => {
       if (this.owner !== null) return; // el mouse es id 0: nunca usar truthiness
       this.owner = pointer.id;
+      this.p.mouse = !pointer.wasTouch;
       this.downAt = scene.time.now;
       this.p.justDown = true;
       this.p.active = true;
       this.p.x = pointer.x;
     };
     this.onMove = (pointer) => {
+      if (!pointer.wasTouch && (this.owner === null || pointer.id === this.owner)) {
+        // Mouse: sigue al cursor aunque no haya clic.
+        this.p.mouse = true;
+        this.p.moved = true;
+        this.p.x = pointer.x;
+        return;
+      }
       if (pointer.id !== this.owner) return;
       if (pointer.x !== this.p.x) this.p.moved = true;
       this.p.x = pointer.x;
@@ -58,8 +68,11 @@ export class InputController {
   }
 
   /** Llamar una vez por frame desde Scene.update. Devuelve { targetX, launch, pause }. */
-  update(dtMs, paddleX) {
+  update(dtMs, paddle) {
     const { keys, p } = this;
+    const half = paddle.displayWidth / 2;
+    this.intent.setLimits(this.bounds.x + half, this.bounds.x + this.bounds.width - half);
+    const paddleX = paddle.x;
     const out = this.intent.update({
       dtMs,
       paddleX,
