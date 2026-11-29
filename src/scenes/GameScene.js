@@ -75,6 +75,7 @@ export default class GameScene extends Phaser.Scene {
     // TODO T-024: el sistema unificado de power-ups y monedas reemplaza este bloque.
     if (Math.random() < COINS.CHANCE) {
       this.coins.spawn(broken.x, broken.y);
+      this.sound.play('coin', { volume: 0.05, rate: 1.5 });
       this.state.addScore(COINS.POINTS);
     }
     if (this.bricks.remaining === 0) this.onLevelClear();
@@ -83,6 +84,7 @@ export default class GameScene extends Phaser.Scene {
   onBallLost() {
     if (!this.flow.transition(STATES.BALL_LOST)) return;
     const lives = this.state.loseLife();
+    this.sound.play('ballLost', { volume: 0.2 });
     this.ball.disableBody(true, true);
     this.physics.pause();
 

@@ -16,6 +16,11 @@ export default class MenuScene extends Phaser.Scene {
   create() {
     this.cameras.main.fadeIn(600, 0, 0, 0);
 
+    this.music = this.sound.add('menuMusic', { loop: true, volume: 0.09 });
+    this.music.play();
+    // El SoundManager es global: sin esto cada visita al menu deja una instancia viva.
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.music.destroy());
+
     this.add.image(400, 290, 'menuBackground');
     this.add.image(290, 160, 'logo');
     this.add.image(400, 315, 'arkLogo');
@@ -40,6 +45,7 @@ export default class MenuScene extends Phaser.Scene {
   launchGame() {
     if (this.isLeaving) return;
     new GameState(this.registry).reset();
+    this.music.stop();
     this.sound.play('coin', { volume: 0.1 });
     fadeTo(this, SCENES.GAME);
   }
