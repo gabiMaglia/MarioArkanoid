@@ -6,10 +6,10 @@ export class RestartBtn {
   preload() {
     this.relatedScene.load.image(
       "marioSelector",
-      "../assets/images/startScene/capeMarioSelector.png"
+      "assets/images/startScene/capeMarioSelector.png"
     );
 
-    this.relatedScene.load.audio("coin", "../assets/sounds/coin.mp3");
+    this.relatedScene.load.audio("coin", "assets/sounds/coin.mp3");
   }
 
   create() {
