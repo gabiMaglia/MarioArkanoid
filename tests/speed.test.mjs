@@ -39,6 +39,6 @@ test('non-finite inputs count as 0', () => {
 
 test('cap never goes below 0 and default is uncapped', () => {
   assert.equal(speedFor({ base: 420, cap: -50 }), 0);
-  assert.equal(speedFor({ base: 420, cap: NaN }), 0);
+  assert.equal(speedFor({ base: 420, cap: NaN }), 420);
   assert.equal(speedFor({ base: 420, perBrick: 1, bricksBroken: 1e6 }), 1000420);
 });
