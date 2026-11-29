@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { FONT_FAMILY, GAME_HEIGHT, GAME_WIDTH, PAUSE_EVENTS, SCENES } from '../config/constants.js';
+import { PAUSE_TEXT } from '../config/texts.js';
 import { uiGuard } from '../systems/uiGuard.js';
 
 // Overlay de pausa. Lo abre y cierra el controlador de pausa; aca solo se pide reanudar.
@@ -23,7 +24,7 @@ export default class PauseScene extends Phaser.Scene {
     });
 
     this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'PAUSA — tocá o P para seguir', {
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2, PAUSE_TEXT, {
         fontFamily: FONT_FAMILY,
         fontSize: '28px',
         color: '#ffffff',

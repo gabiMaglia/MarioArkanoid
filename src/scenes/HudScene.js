@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { FONT_FAMILY, GAME_HEIGHT, GAME_WIDTH, PAUSE_EVENTS, SCENES } from '../config/constants.js';
 import { canFullscreen, toggleFullscreen } from '../platform/index.js';
+import { HUD_TEXT } from '../config/texts.js';
 import { GameState } from '../systems/GameState.js';
 import { uiGuard } from '../systems/uiGuard.js';
 
@@ -16,7 +17,8 @@ export default class HudScene extends Phaser.Scene {
 
     this.livesText = this.add.text(26, 16, '', style('#220000'));
     this.levelText = this.add.text(346, 16, '', style('#ffffaa'));
-    this.scoreText = this.add.text(646, 16, '', style('#220000'));
+    // Alineado a la derecha: "Puntos: " es mas largo y con 6 cifras se salia del canvas.
+    this.scoreText = this.add.text(GAME_WIDTH - 26, 16, '', style('#220000')).setOrigin(1, 0);
     this.refresh();
     const fullscreen = this.addFullscreenButton(style);
     this.addPauseButton(style, fullscreen);
@@ -48,19 +50,19 @@ export default class HudScene extends Phaser.Scene {
   // Solo si el navegador lo permite (iPhone Safari no).
   addFullscreenButton(style) {
     if (!canFullscreen(this.game)) return null;
-    return this.addTextButton(style, '[ Fullscreen ]', GAME_WIDTH - 8, () => toggleFullscreen(this.game));
+    return this.addTextButton(style, HUD_TEXT.fullscreen, GAME_WIDTH - 8, () => toggleFullscreen(this.game));
   }
 
   addPauseButton(style, fullscreen) {
     const right = fullscreen ? fullscreen.x - fullscreen.displayWidth - 12 : GAME_WIDTH - 8;
-    this.pauseButton = this.addTextButton(style, '[ Pausa ]', right, () =>
+    this.pauseButton = this.addTextButton(style, HUD_TEXT.pause, right, () =>
       this.game.events.emit(PAUSE_EVENTS.TOGGLE),
     );
   }
 
   refresh() {
-    this.livesText.setText('Lives: ' + this.state.lives);
-    this.levelText.setText('Level: ' + this.state.level);
-    this.scoreText.setText('Score: ' + this.state.score);
+    this.livesText.setText(HUD_TEXT.lives + this.state.lives);
+    this.levelText.setText(HUD_TEXT.level + this.state.level);
+    this.scoreText.setText(HUD_TEXT.score + this.state.score);
   }
 }
