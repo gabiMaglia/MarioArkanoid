@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SCENES, TIMING } from '../config/constants.js';
 import OptionList from '../objects/OptionList.js';
+import { GameState } from '../systems/GameState.js';
 
 export default class MenuScene extends Phaser.Scene {
   constructor() {
@@ -38,6 +39,7 @@ export default class MenuScene extends Phaser.Scene {
   launchGame() {
     if (this.launching) return;
     this.launching = true;
+    new GameState(this.registry).reset();
     this.sound.play('coin', { volume: 0.1 });
     this.cameras.main.fadeOut(TIMING.FADE_OUT_MS, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
