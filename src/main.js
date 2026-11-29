@@ -7,6 +7,7 @@ import GameScene from './scenes/GameScene.js';
 import HudScene from './scenes/HudScene.js';
 import GameOverScene from './scenes/GameOverScene.js';
 import WinScene from './scenes/WinScene.js';
+import OptionsScene from './scenes/OptionsScene.js';
 import { initPlatform } from './platform/index.js';
 import { SCENES } from './config/constants.js';
 
@@ -17,7 +18,7 @@ const config = {
   parent: 'container',
   banner: false,
   backgroundColor: '#000000',
-  scene: [BootScene, PreloadScene, MenuScene, GameScene, HudScene, GameOverScene, WinScene],
+  scene: [BootScene, PreloadScene, MenuScene, GameScene, HudScene, GameOverScene, WinScene, OptionsScene],
   physics: { default: 'arcade' },
   scale: {
     mode: Phaser.Scale.FIT,

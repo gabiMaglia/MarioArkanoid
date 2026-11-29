@@ -11,6 +11,7 @@ export const SCENES = {
   HUD: 'HudScene',
   GAME_OVER: 'GameOverScene',
   WIN: 'WinScene',
+  OPTIONS: 'OptionsScene',
 };
 
 // Claves del registry (estado global de la partida) y evento de la escena de juego.

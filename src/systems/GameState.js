@@ -1,4 +1,5 @@
 import { REGISTRY, RULES } from '../config/constants.js';
+import { Preferences } from './preferences.js';
 
 const HIGH_SCORE_KEY = 'marioark.highscore';
 
@@ -19,6 +20,23 @@ export class GameState {
   constructor(store, storage = defaultStorage()) {
     this.store = store;
     this.storage = storage;
+    this.prefs = new Preferences(storage);
+  }
+
+  get musicOn() {
+    return this.prefs.read().music;
+  }
+
+  get sfxOn() {
+    return this.prefs.read().sfx;
+  }
+
+  setMusic(on) {
+    this.prefs.set('music', on);
+  }
+
+  setSfx(on) {
+    this.prefs.set('sfx', on);
   }
 
   get score() {
@@ -129,6 +147,14 @@ export class GameState {
       return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
     } catch {
       return 0;
+    }
+  }
+
+  clearHighScore() {
+    try {
+      this.storage?.removeItem(HIGH_SCORE_KEY);
+    } catch {
+      // storage bloqueado: nada que borrar.
     }
   }
 
