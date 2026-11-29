@@ -7,6 +7,8 @@ import GameScene from './scenes/GameScene.js';
 import HudScene from './scenes/HudScene.js';
 import GameOverScene from './scenes/GameOverScene.js';
 import WinScene from './scenes/WinScene.js';
+import { initPlatform } from './platform/index.js';
+import { SCENES } from './config/constants.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -24,6 +26,22 @@ const config = {
 };
 
 const game = new Phaser.Game(config);
+
+// Orientacion vertical / pestana oculta: pausa la partida; al volver pide un toque para seguir.
+// Resolucion: factor 1 por ahora (resolutionFactor existe en platform pero no se usa; sin zoom por DPR).
+let pausedByPlatform = false;
+initPlatform(game, {
+  onPause: () => {
+    pausedByPlatform = game.scene.isActive(SCENES.GAME);
+    if (pausedByPlatform) game.scene.pause(SCENES.GAME);
+    game.sound.pauseAll();
+  },
+  onResume: () => {
+    if (pausedByPlatform) game.scene.resume(SCENES.GAME);
+    pausedByPlatform = false;
+    game.sound.resumeAll();
+  },
+});
 
 // Gancho para la prueba de humo: solo en desarrollo o con ?debug=1.
 if (import.meta.env.DEV || new URLSearchParams(window.location.search).has('debug')) {

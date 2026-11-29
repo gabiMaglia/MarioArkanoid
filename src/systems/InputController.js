@@ -1,4 +1,5 @@
 import { createInputIntent } from './inputIntent.js';
+import { uiGuard } from './uiGuard.js';
 
 /**
  * Adaptador fino Phaser 4 -> inputIntent. Un puntero "dueño" por gesto:
@@ -27,6 +28,7 @@ export class InputController {
     this.hiddenPause = false;
 
     this.onDown = (pointer) => {
+      if (uiGuard.consume(pointer.id)) return; // toque sobre un boton del HUD
       if (this.owner !== null) return; // el mouse es id 0: nunca usar truthiness
       this.owner = pointer.id;
       this.p.mouse = !pointer.wasTouch;
