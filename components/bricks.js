@@ -21,7 +21,13 @@ export class Bricks {
   nextLevel(level) {
     this.relatedScene.fireball.get().visible = false
     if (level > 3) {
-      console.log("ganaste el juego");
+      this.relatedScene.time.delayedCall(
+        500,
+        () => {
+          this.relatedScene.scene.start("WinScene");
+        },
+        null
+      );
     } else {
       this.relatedScene.time.delayedCall(
         500,
