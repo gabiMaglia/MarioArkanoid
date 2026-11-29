@@ -1,0 +1,44 @@
+# DESACTIVADO DE HECHO: solo se dispara a mano (workflow_dispatch), nunca con push.
+# No se publica nada hasta que el PO resuelva el tema de propiedad intelectual
+# (el juego usa assets de Nintendo). Para activarlo hace falta ademas habilitar
+# Pages con fuente "GitHub Actions" en el repo y agregar el trigger que se decida.
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run smoke
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
