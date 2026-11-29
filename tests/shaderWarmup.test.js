@@ -32,3 +32,10 @@ test('con el renderer Canvas no hace nada', () => {
   assert.equal(warmBatchShaders({}), 0);
   assert.equal(warmBatchShaders(null), 0);
 });
+
+test('si el warmup falla (p. ej. contexto GL perdido) no lanza: el juego sigue hacia el menu', () => {
+  const node = fakeNode(16);
+  node.programManager.getCurrentProgramSuite = () => { throw new Error('GL context lost'); };
+  assert.doesNotThrow(() => warmBatchShaders(rendererWith(node)));
+  assert.equal(warmBatchShaders(rendererWith(node)), 0);
+});

@@ -44,7 +44,7 @@ npx playwright-core install chromium
 ## Estructura de `src/`
 
 - `main.js`: crea el juego Phaser y registra las escenas.
-- `scenes/`: una clase por pantalla: `BootScene`, `PreloadScene`, `MenuScene`, `GameScene`, `HudScene`, `GameOverScene`, `WinScene`.
+- `scenes/`: una clase por pantalla: `BootScene`, `PreloadScene`, `MenuScene`, `OptionsScene`, `GameScene`, `HudScene`, `PauseScene`, `GameOverScene`, `WinScene`.
 - `systems/`: lógica del juego sin dependencia directa de la escena (rebotes, velocidad, reglas de pelota, power-ups, flujo de niveles, estado, entrada). La mayor parte es lógica pura y está cubierta por tests.
 - `objects/`: objetos de juego (`Ball`, `Paddle`, `BrickField`, `PowerUpPickup`, `OptionList`, etc.) y `obstacles/` con los obstáculos.
 - `platform/`: integración con el navegador: pantalla completa, orientación, visibilidad de la pestaña, pausa automática y resolución.
@@ -76,13 +76,13 @@ Un nivel es un objeto más en el arreglo `LEVELS` de `src/data/levels.js`. No ha
 | Mouse | La paleta sigue al cursor; clic para lanzar la pelota. |
 | Touch | Arrastrar con un dedo para mover la paleta; tocar para lanzar. |
 | Teclado | Flechas izquierda/derecha o `A`/`D` para mover; `Espacio` para lanzar. |
-| Pausa | `P` o `Esc`. También se pausa sola al cambiar de pestaña, mandar la app a segundo plano o poner el celular en vertical; al volver pide un toque para continuar. |
+| Pausa | Botón `[ Pausa ]` del HUD, `P` o `Esc`. También se pausa sola al cambiar de pestaña, mandar la app a segundo plano o poner el celular en vertical; al volver pide un toque para continuar. |
 
 El juego está pensado para el celular en horizontal.
 
 ## Deploy
 
-- `.github/workflows/ci.yml`: en cada push y pull request corre `npm ci`, `lint`, `build` y `test`.
+- `.github/workflows/ci.yml`: en cada push y pull request corre `npm ci`, `lint`, `build`, `test` y el smoke test (Chromium headless, con caché).
 - `.github/workflows/deploy.yml`: publica en GitHub Pages, pero **solo se dispara a mano** (`workflow_dispatch`); nunca con un push. Hace build, smoke test y despliegue. Para activarlo de verdad haría falta además habilitar Pages con fuente "GitHub Actions" y decidir el trigger.
 
 No se debe ejecutar el deploy mientras siga pendiente lo de la sección siguiente.
