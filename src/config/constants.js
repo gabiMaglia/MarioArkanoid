@@ -19,6 +19,7 @@ export const REGISTRY = {
   LIVES: 'lives',
   LEVEL: 'level',
   NEXT_LIFE_AT: 'nextLifeAt',
+  PADDLE_WIDTH_MUL: 'paddleWidthMul',
 };
 
 export const RULES = {
@@ -49,13 +50,10 @@ export const BALL = {
   BODY_OFFSET: { x: 0, y: 1 },
 };
 
-export const COINS = {
-  // Probabilidad de que un ladrillo roto suelte moneda.
-  CHANCE: 0.6,
-  POINTS: 50,
-  LIFETIME_MS: 260,
-  POOL_SIZE: 8,
-  SCALE: 0.17,
+// Los drops (monedas incluidas) los define systems/powerUps.js; aca solo el ritmo de aparicion.
+export const POWERUPS = {
+  // Probabilidad de que un ladrillo roto suelte algo.
+  DROP_CHANCE: 0.5,
 };
 
 export const TIMING = {

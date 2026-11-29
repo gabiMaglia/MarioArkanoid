@@ -1,4 +1,5 @@
 import { POWERUP_DEFS } from '../systems/powerUps.js';
+import { ANIMS } from '../config/assets.js';
 import { GAME_HEIGHT } from '../config/constants.js';
 
 const POOL_SIZE = 12;
@@ -30,6 +31,8 @@ export class PowerUpPickups {
     pickup.setTexture(def.texture);
     pickup.enableBody(true, x, y, true, true);
     pickup.setScale(id === 'coin' ? COIN_SCALE : 1);
+    if (id === 'coin') pickup.play(ANIMS.COIN);
+    else pickup.anims.stop();
     pickup.setData('powerUpId', id);
     pickup.setVelocityY(FALL_SPEED);
     return pickup;

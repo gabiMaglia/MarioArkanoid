@@ -42,6 +42,44 @@ export class GameState {
     this.store.set(REGISTRY.LIVES, RULES.INITIAL_LIVES);
     this.store.set(REGISTRY.LEVEL, 1);
     this.store.set(REGISTRY.NEXT_LIFE_AT, RULES.LIFE_SCORE_STEP);
+    this.store.set(REGISTRY.PADDLE_WIDTH_MUL, 1);
+  }
+
+  get paddleWidthMul() {
+    return this.store.get(REGISTRY.PADDLE_WIDTH_MUL) ?? 1;
+  }
+
+  setPaddleWidthMul(mul) {
+    this.store.set(REGISTRY.PADDLE_WIDTH_MUL, mul);
+  }
+
+  setLives(lives) {
+    this.store.set(REGISTRY.LIVES, Math.max(0, lives));
+  }
+
+  /** Vista mutable que espera systems/powerUps.js; cada escritura pasa por las reglas de GameState. */
+  asPowerUpState() {
+    const gs = this;
+    return {
+      get score() {
+        return gs.score;
+      },
+      set score(value) {
+        gs.addScore(value - gs.score);
+      },
+      get lives() {
+        return gs.lives;
+      },
+      set lives(value) {
+        gs.setLives(value);
+      },
+      get paddleWidthMul() {
+        return gs.paddleWidthMul;
+      },
+      set paddleWidthMul(value) {
+        gs.setPaddleWidthMul(value);
+      },
+    };
   }
 
   /** Suma puntos (nunca negativos) y devuelve cuantas vidas extra se otorgaron. */

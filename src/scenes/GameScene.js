@@ -1,13 +1,14 @@
 import Phaser from 'phaser';
-import { BALL, COINS, PADDLE, SCENES, TIMING } from '../config/constants.js';
+import { BALL, PADDLE, POWERUPS, SCENES, TIMING } from '../config/constants.js';
 import { speedFor } from '../systems/speed.js';
 import { LEVELS } from '../data/levels.js';
 import Ball from '../objects/Ball.js';
 import BrickField from '../objects/BrickField.js';
 import BrickShards from '../objects/BrickShards.js';
-import CoinPool from '../objects/CoinPool.js';
 import Paddle from '../objects/Paddle.js';
+import { PowerUpPickups } from '../objects/PowerUpPickup.js';
 import { createObstacle } from '../objects/obstacles/index.js';
+import { createPowerUpManager, rollDrop } from '../systems/powerUps.js';
 import { InputController } from '../systems/InputController.js';
 import { GameState } from '../systems/GameState.js';
 import { STATES, afterBallLost, afterLevelClear, createStateMachine } from '../systems/levelFlow.js';
@@ -38,10 +39,15 @@ export default class GameScene extends Phaser.Scene {
     this.bricks = new BrickField(this, level);
     this.obstacles = level.obstacles.map((def) => createObstacle(this, def));
     this.shards = new BrickShards(this);
-    this.coins = new CoinPool(this);
     this.paddle = new Paddle(this, level.paddle);
     this.ball = new Ball(this);
     this.ball.stickTo(this.paddle);
+
+    // Un unico sistema para monedas, bigUp y 1Up; su estado vive en GameState/registry.
+    this.state.setPaddleWidthMul(1);
+    this.powerUps = createPowerUpManager({ state: this.state.asPowerUpState(), now: () => this.time.now });
+    this.pickups = new PowerUpPickups(this, this.paddle, (id) => this.onPickup(id));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.pickups.destroy());
 
     this.bricksBroken = 0;
     this.ball.setSpeed(this.currentSpeed());
@@ -64,6 +70,9 @@ export default class GameScene extends Phaser.Scene {
     const intent = this.controls.update(delta, this.paddle);
     this.paddle.setX(intent.targetX);
     this.obstacles.forEach((obstacle) => obstacle.update?.(delta));
+    this.powerUps.tick(time);
+    this.paddle.setWidthMul(this.state.paddleWidthMul);
+    this.pickups.update();
 
     if (this.flow.is(STATES.READY)) {
       this.ball.stickTo(this.paddle);
@@ -88,17 +97,19 @@ export default class GameScene extends Phaser.Scene {
     this.ball.setSpeed(this.currentSpeed());
     this.state.addScore(broken.points);
     this.shards.burst(broken.shard, broken.x, broken.y);
-    // TODO T-024: el sistema unificado de power-ups y monedas reemplaza este bloque.
-    if (Math.random() < COINS.CHANCE) {
-      this.coins.spawn(broken.x, broken.y);
-      this.sound.play('coin', { volume: 0.05, rate: 1.5 });
-      this.state.addScore(COINS.POINTS);
-    }
+    const drop = rollDrop(Math.random, { dropChance: POWERUPS.DROP_CHANCE });
+    if (drop) this.pickups.spawn(drop, broken.x, broken.y);
     if (this.bricks.remaining === 0) this.onLevelClear();
+  }
+
+  onPickup(id) {
+    this.powerUps.collect(id);
+    this.sound.play('coin', { volume: 0.05, rate: id === 'coin' ? 1.5 : 1 });
   }
 
   onBallLost() {
     if (!this.flow.transition(STATES.BALL_LOST)) return;
+    this.powerUps.reset();
     const lives = this.state.loseLife();
     this.sound.play('ballLost', { volume: 0.2 });
     this.ball.disableBody(true, true);

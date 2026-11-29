@@ -112,3 +112,35 @@ test('un record corrupto en el storage se ignora', () => {
   assert.equal(make(fakeStorage({ 'marioark.highscore': 'abc' })).highScore, 0);
   assert.equal(make(fakeStorage({ 'marioark.highscore': '-9' })).highScore, 0);
 });
+
+test('paddleWidthMul: por defecto 1, se guarda en el registry y reset lo normaliza', () => {
+  const s = make();
+  assert.equal(s.paddleWidthMul, 1);
+  s.setPaddleWidthMul(1.5);
+  assert.equal(s.paddleWidthMul, 1.5);
+  s.reset();
+  assert.equal(s.paddleWidthMul, 1);
+});
+
+test('setLives acota entre 0 y el maximo recibido', () => {
+  const s = make();
+  s.reset();
+  s.setLives(4);
+  assert.equal(s.lives, 4);
+  s.setLives(-2);
+  assert.equal(s.lives, 0);
+});
+
+test('asPowerUpState: lectura/escritura sobre el registry; el puntaje pasa por addScore (vida extra incluida)', () => {
+  const s = make();
+  s.reset();
+  const state = s.asPowerUpState();
+  state.score += 50;
+  assert.equal(s.score, 50);
+  state.score += 400; // cruza el umbral de vida extra
+  assert.equal(s.lives, 4);
+  state.lives = 5;
+  assert.equal(s.lives, 5);
+  state.paddleWidthMul = 1.5;
+  assert.equal(s.paddleWidthMul, 1.5);
+});
