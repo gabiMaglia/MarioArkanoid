@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
-import { SCENES, TIMING } from '../config/constants.js';
+import { COINS, SCENES, TIMING } from '../config/constants.js';
 import { LEVELS } from '../data/levels.js';
 import Ball from '../objects/Ball.js';
 import BrickField from '../objects/BrickField.js';
+import BrickShards from '../objects/BrickShards.js';
+import CoinPool from '../objects/CoinPool.js';
 import Paddle from '../objects/Paddle.js';
 import { createObstacle } from '../objects/obstacles/index.js';
 import { GameState } from '../systems/GameState.js';
@@ -33,6 +35,8 @@ export default class GameScene extends Phaser.Scene {
     this.add.image(level.background.x, level.background.y, level.background.key);
     this.bricks = new BrickField(this, level);
     this.obstacles = level.obstacles.map((def) => createObstacle(this, def));
+    this.shards = new BrickShards(this);
+    this.coins = new CoinPool(this);
     this.paddle = new Paddle(this, level.paddle);
     this.ball = new Ball(this);
     this.ball.stickTo(this.paddle);
@@ -67,6 +71,12 @@ export default class GameScene extends Phaser.Scene {
     const broken = this.bricks.hit(brick);
     if (!broken) return;
     this.state.addScore(broken.points);
+    this.shards.burst(broken.shard, broken.x, broken.y);
+    // TODO T-024: el sistema unificado de power-ups y monedas reemplaza este bloque.
+    if (Math.random() < COINS.CHANCE) {
+      this.coins.spawn(broken.x, broken.y);
+      this.state.addScore(COINS.POINTS);
+    }
     if (this.bricks.remaining === 0) this.onLevelClear();
   }
 

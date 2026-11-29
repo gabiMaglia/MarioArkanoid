@@ -43,6 +43,15 @@ export const BALL = {
   SCALE: 1.2,
 };
 
+export const COINS = {
+  // Probabilidad de que un ladrillo roto suelte moneda.
+  CHANCE: 0.6,
+  POINTS: 50,
+  LIFETIME_MS: 260,
+  POOL_SIZE: 8,
+  SCALE: 0.17,
+};
+
 export const TIMING = {
   BALL_LOST_PAUSE_MS: 950,
   LEVEL_CLEAR_PAUSE_MS: 500,
