@@ -30,3 +30,15 @@ test('is monotonic non-decreasing in bricks and level', () => {
 test('ignores negative inputs', () => {
   assert.equal(speedFor({ ...cfg, bricksBroken: -5, level: 0 }), 420);
 });
+
+test('non-finite inputs count as 0', () => {
+  assert.equal(speedFor({ ...cfg, bricksBroken: NaN, level: Infinity }), 420);
+  assert.equal(speedFor({ base: NaN, perBrick: 2, cap: 620, bricksBroken: 5 }), 10);
+  assert.equal(speedFor({ ...cfg, perBrick: NaN, bricksBroken: 10 }), 420);
+});
+
+test('cap never goes below 0 and default is uncapped', () => {
+  assert.equal(speedFor({ base: 420, cap: -50 }), 0);
+  assert.equal(speedFor({ base: 420, cap: NaN }), 0);
+  assert.equal(speedFor({ base: 420, perBrick: 1, bricksBroken: 1e6 }), 1000420);
+});

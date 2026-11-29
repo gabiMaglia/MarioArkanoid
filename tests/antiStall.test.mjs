@@ -69,3 +69,39 @@ test('paddle/brick contact resets the counter', () => {
     d.onContact();
   }
 });
+
+test('minDeg is clamped to [0, 45]', () => {
+  assert.ok(Math.abs(deg(enforceMinAngle({ vx: 100, vy: 1 }, 80)) - 45) < 1e-9);
+  const v = { vx: 300, vy: -400 };
+  const o = enforceMinAngle(v, -5);
+  assert.ok(Math.abs(o.vx - 300) < 1e-9 && Math.abs(o.vy + 400) < 1e-9);
+});
+
+test('non-finite input: zero vector for bad vector, untouched for bad minDeg', () => {
+  assert.deepEqual(enforceMinAngle({ vx: NaN, vy: 5 }), { vx: 0, vy: 0 });
+  assert.deepEqual(enforceMinAngle({ vx: 1, vy: Infinity }), { vx: 0, vy: 0 });
+  assert.deepEqual(enforceMinAngle({ vx: 100, vy: 1 }, NaN), { vx: 100, vy: 1 });
+});
+
+test('detector nudge keeps the 15 degree minimum and alternates direction', () => {
+  const d = createStallDetector({ maxRepeats: 1 });
+  const v = { vx: 400, vy: -300 };
+  const crosses = [];
+  for (let i = 0; i < 4; i++) {
+    d.onBounce(v);
+    const n = d.onBounce(v);
+    assert.ok(n);
+    assert.ok(deg(n) >= 15 - 1e-9 && deg(n) <= 75 + 1e-9);
+    assert.ok(Math.abs(mag(n) - 500) < 1e-9);
+    crosses.push(Math.sign(v.vx * n.vy - v.vy * n.vx));
+  }
+  assert.deepEqual(crosses, [-1, 1, -1, 1]);
+});
+
+test('detector nudge across an axis still respects the minimum', () => {
+  const d = createStallDetector({ maxRepeats: 0 });
+  for (const v of [{ vx: 500, vy: -10 }, { vx: 3, vy: 500 }, { vx: -500, vy: 2 }]) {
+    const n = d.onBounce(v);
+    assert.ok(deg(n) >= 15 - 1e-9 && deg(n) <= 75 + 1e-9);
+  }
+});

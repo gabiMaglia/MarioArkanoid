@@ -7,19 +7,23 @@ const RAD = Math.PI / 180;
  * Preserves |v| and the signs of vx/vy (a zero component takes the positive sign).
  */
 export function enforceMinAngle({ vx, vy }, minDeg = 15) {
+  if (!Number.isFinite(vx) || !Number.isFinite(vy)) return { vx: 0, vy: 0 };
+  if (!Number.isFinite(minDeg)) return { vx, vy }; // finite vector, unusable bound: leave it
   const m = Math.hypot(vx, vy);
   if (m === 0) return { vx, vy };
   const sx = vx < 0 ? -1 : 1;
   const sy = vy < 0 ? -1 : 1;
-  const min = minDeg * RAD;
+  const min = Math.min(45, Math.max(0, minDeg)) * RAD;
   const a = Math.min(Math.PI / 2 - min, Math.max(min, Math.atan2(Math.abs(vy), Math.abs(vx))));
   return { vx: sx * m * Math.cos(a), vy: sy * m * Math.sin(a) };
 }
 
 /**
  * Counts bounces off walls/obstacles with no paddle or brick contact in between.
- * onBounce(v) returns null normally, or a slightly rotated velocity (same |v|) once the
- * count exceeds maxRepeats; the count then restarts. onContact() resets it.
+ * onBounce(v) returns null normally, or a slightly rotated velocity once the count exceeds
+ * maxRepeats; the count then restarts. The rotation may cross an axis (e.g. a near-horizontal
+ * vector flips its vy sign), then enforceMinAngle re-applies the 15 degree minimum.
+ * onContact() resets the count.
  */
 export function createStallDetector({ maxRepeats = 8, nudgeDeg = 7 } = {}) {
   let count = 0;
