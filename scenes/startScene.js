@@ -14,19 +14,19 @@ export default class StartScene extends Phaser.Scene {
     preload() {
       this.load.image(
         "backgroundStart",
-        "../assets/images/startScene/startScreenbckGround.jpeg"
+        "assets/images/startScene/startScreenbckGround.jpeg"
       );
-      this.load.image("logo", "../assets/images/startScene/superMarioLogo.png");
-      this.load.image("arkLogo", "../assets/images/startScene/arkanoidLogo.png");
+      this.load.image("logo", "assets/images/startScene/superMarioLogo.png");
+      this.load.image("arkLogo", "assets/images/startScene/arkanoidLogo.png");
       this.load.image(
         "marioSelector",
-        "../assets/images/startScene/capeMarioSelector.png"
+        "assets/images/startScene/capeMarioSelector.png"
       );
       this.load.audio(
         "backgroundSound",
-        "../../assets/sounds/startMenuMusic.mp3"
+        "assets/sounds/startMenuMusic.mp3"
       );
-      this.load.audio("coin", "../../assets/sounds/coin.mp3");
+      this.load.audio("coin", "assets/sounds/coin.mp3");
     }
   
     create() {
@@ -128,7 +128,7 @@ export default class StartScene extends Phaser.Scene {
         this.buttonSelector.y = this.position_Y[this.i];
         console.log(this.position_Y[this.i]);
       } 
-      else if (this.teclas.space.isDown) {
+      else if (Phaser.Input.Keyboard.JustDown(this.teclas.space)) {
         if (this.i === 2) {
           this.launchGame();
         }

@@ -21,7 +21,13 @@ export class Bricks {
   nextLevel(level) {
     this.relatedScene.fireball.get().visible = false
     if (level > 3) {
-      console.log("ganaste el juego");
+      this.relatedScene.time.delayedCall(
+        500,
+        () => {
+          this.relatedScene.scene.start("WinScene");
+        },
+        null
+      );
     } else {
       this.relatedScene.time.delayedCall(
         500,
@@ -122,7 +128,7 @@ export class Bricks {
       key: "brick4Sprite",
       frames: [0, 1, 2],
       frame: 2,
-      frameQuantity: 1,
+      frameQuantity: 10,
       gridAlign: {
         width: 10,
         height: 4,
@@ -198,7 +204,8 @@ export class Bricks {
     bricks.y -= 3;
     bricks.live = bricks.live - 1;
 
-    bricks.setFrame(bricks.frame.name - 1);
+    // Con vida 0 el ladrillo se destruye; no hay frame -1
+    if (bricks.live > 0) bricks.setFrame(bricks.frame.name - 1);
     this.time.delayedCall(
       100,
       () => {
@@ -236,7 +243,7 @@ export class Bricks {
       },
       null
     );
-    bricks.setFrame(bricks.frame.name - 1);
+    if (bricks.live > 0) bricks.setFrame(bricks.frame.name - 1);
 
     if (bricks.live == 0) {
       this.bricks.createParticle("brick4P", bricks.x, bricks.y);

@@ -1,4 +1,4 @@
-import { RestartBtn } from '/../components/restartBtn.js'
+import { RestartBtn } from '../components/restartBtn.js'
 
 export default class GameOver extends Phaser.Scene {
     constructor() {
@@ -8,7 +8,7 @@ export default class GameOver extends Phaser.Scene {
       }
 
       preload () {
-        this.load.image("gameOver", "../../assets/images/gameOverScene/gameOverRed.png");
+        this.load.image("gameOver", "assets/images/gameOverScene/gameOverRed.png");
         this.restartBtn.preload();
 
       }

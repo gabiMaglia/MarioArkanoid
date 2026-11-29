@@ -1,6 +1,6 @@
 import { Bricks } from "../../components/bricks.js";
 import { Scoreboard } from "../../components/scoreBoard.js";
-import { Liveboard } from "../../components/liveboard.js";
+import { Liveboard } from "../../components/liveBoard.js";
 import { LevelBoard } from "../../components/LevelBoard.js";
 import { Arkanoid } from "../../components/arkanoid.js";
 import { Fireball } from "../../components/fireball.js";
