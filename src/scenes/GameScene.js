@@ -6,6 +6,7 @@ import BrickField from '../objects/BrickField.js';
 import Paddle from '../objects/Paddle.js';
 import { createObstacle } from '../objects/obstacles/index.js';
 import { GameState } from '../systems/GameState.js';
+import { STATES, afterBallLost, afterLevelClear, createStateMachine } from '../systems/levelFlow.js';
 
 // Una sola escena para todos los niveles: el contenido sale de data/levels.js.
 export default class GameScene extends Phaser.Scene {
@@ -17,7 +18,7 @@ export default class GameScene extends Phaser.Scene {
     this.state = new GameState(this.registry);
     this.levelNumber = data?.level ?? this.state.level;
     this.state.setLevel(this.levelNumber);
-    this.phase = 'ready';
+    this.flow = createStateMachine();
   }
 
   create() {
@@ -51,18 +52,18 @@ export default class GameScene extends Phaser.Scene {
     this.paddle.move(axis);
     this.obstacles.forEach((obstacle) => obstacle.update?.(delta));
 
-    if (this.phase === 'ready') {
+    if (this.flow.is(STATES.READY)) {
       this.ball.stickTo(this.paddle);
-      if (Phaser.Input.Keyboard.JustDown(this.cursors.space)) {
+      if (Phaser.Input.Keyboard.JustDown(this.cursors.space) && this.flow.transition(STATES.PLAYING)) {
         this.ball.launch();
-        this.phase = 'playing';
       }
-    } else if (this.phase === 'playing' && this.ball.isLost) {
+    } else if (this.flow.is(STATES.PLAYING) && this.ball.isLost) {
       this.onBallLost();
     }
   }
 
   onBrickHit(brick) {
+    if (!this.flow.is(STATES.PLAYING)) return;
     const broken = this.bricks.hit(brick);
     if (!broken) return;
     this.state.addScore(broken.points);
@@ -70,31 +71,32 @@ export default class GameScene extends Phaser.Scene {
   }
 
   onBallLost() {
-    this.phase = 'lost';
+    if (!this.flow.transition(STATES.BALL_LOST)) return;
     const lives = this.state.loseLife();
     this.ball.disableBody(true, true);
     this.physics.pause();
 
     this.time.delayedCall(TIMING.BALL_LOST_PAUSE_MS, () => {
-      if (lives < 1) {
+      if (this.flow.transition(afterBallLost(lives)) && this.flow.is(STATES.GAME_OVER)) {
         this.leaveTo(SCENES.GAME_OVER);
         return;
       }
       this.physics.resume();
       this.ball.enableBody(true, this.paddle.x, this.paddle.y, true, true);
       this.ball.stickTo(this.paddle);
-      this.phase = 'ready';
     });
   }
 
   onLevelClear() {
-    this.phase = 'clear';
+    if (!this.flow.transition(STATES.LEVEL_CLEAR)) return;
     this.ball.disableBody(true, true);
     this.physics.pause();
 
     this.time.delayedCall(TIMING.LEVEL_CLEAR_PAUSE_MS, () => {
       const next = this.levelNumber + 1;
-      if (LEVELS[next - 1]) {
+      const hasNext = Boolean(LEVELS[next - 1]);
+      this.flow.transition(afterLevelClear(hasNext));
+      if (hasNext) {
         this.state.setLevel(next);
         this.scene.restart({ level: next });
       } else {
