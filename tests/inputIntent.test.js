@@ -154,3 +154,11 @@ test('setLimits cambia el clamp en caliente (paleta mas ancha)', () => {
   i.setLimits(100, 700);
   assert.equal(i.update(frame({ pointer: ptr({ mouse: true, x: 20, moved: true }) })).targetX, 100);
 });
+
+test('holdPause: la tecla que reanudo no vuelve a pausar hasta soltarla', () => {
+  const i = createInputIntent(CFG);
+  i.holdPause();
+  assert.equal(i.update(frame({ keys: keys({ pause: true }) })).pause, false);
+  assert.equal(i.update(frame({ keys: keys({ pause: false }) })).pause, false);
+  assert.equal(i.update(frame({ keys: keys({ pause: true }) })).pause, true);
+});

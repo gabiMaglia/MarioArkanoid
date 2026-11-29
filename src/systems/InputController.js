@@ -22,10 +22,17 @@ export class InputController {
     this.keys = input.keyboard.addKeys('LEFT,RIGHT,A,D,SPACE,P,ESC');
     input.keyboard.addCapture('LEFT,RIGHT,SPACE');
 
+    // Por evento y no por isDown: una pulsacion rapida (bajar y soltar en el mismo frame) tambien cuenta.
+    this.pausePressed = false;
+    this.onPauseKey = (event) => {
+      if (!event.repeat) this.pausePressed = true;
+    };
+    input.keyboard.on('keydown-P', this.onPauseKey);
+    input.keyboard.on('keydown-ESC', this.onPauseKey);
+
     this.owner = null; // pointer.id que manda
     this.p = { active: false, mouse: false, x: 0, justDown: false, justUp: false, downTimeMs: 0, moved: false };
     this.downAt = 0;
-    this.hiddenPause = false;
 
     this.onDown = (pointer) => {
       if (uiGuard.consume(pointer.id)) return; // toque sobre un boton del HUD
@@ -57,15 +64,11 @@ export class InputController {
       this.p.x = pointer.x;
       this.p.downTimeMs = scene.time.now - this.downAt;
     };
-    this.onHidden = () => {
-      this.hiddenPause = true;
-    };
 
     input.on('pointerdown', this.onDown);
     input.on('pointermove', this.onMove);
     input.on('pointerup', this.onUp);
     input.on('pointerupoutside', this.onUp);
-    scene.game.events.on('hidden', this.onHidden); // pestana o app en segundo plano
     scene.events.once('shutdown', this.destroy, this);
   }
 
@@ -75,6 +78,8 @@ export class InputController {
     const half = paddle.displayWidth / 2;
     this.intent.setLimits(this.bounds.x + half, this.bounds.x + this.bounds.width - half);
     const paddleX = paddle.x;
+    const pausePressed = this.pausePressed;
+    this.pausePressed = false;
     const out = this.intent.update({
       dtMs,
       paddleX,
@@ -82,17 +87,19 @@ export class InputController {
         left: keys.LEFT.isDown || keys.A.isDown,
         right: keys.RIGHT.isDown || keys.D.isDown,
         launch: keys.SPACE.isDown,
-        pause: keys.P.isDown || keys.ESC.isDown,
+        pause: pausePressed,
       },
       pointer: { ...p },
     });
     // Los flags de flanco viven un solo frame.
     p.justDown = p.justUp = p.moved = false;
-    if (this.hiddenPause) {
-      this.hiddenPause = false;
-      out.pause = true;
-    }
     return out;
+  }
+
+  /** Al reanudar: descarta pulsaciones viejas y la tecla aun apretada no vuelve a pausar. */
+  holdPause() {
+    this.pausePressed = false;
+    this.intent.holdPause();
   }
 
   destroy() {
@@ -101,7 +108,8 @@ export class InputController {
     input.off('pointermove', this.onMove);
     input.off('pointerup', this.onUp);
     input.off('pointerupoutside', this.onUp);
-    this.scene.game.events.off('hidden', this.onHidden);
+    input.keyboard?.off('keydown-P', this.onPauseKey);
+    input.keyboard?.off('keydown-ESC', this.onPauseKey);
     input.keyboard?.removeCapture('LEFT,RIGHT,SPACE');
     for (const k of Object.values(this.keys)) input.keyboard?.removeKey(k);
     this.canvas.style.touchAction = this.prevTouchAction;

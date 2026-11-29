@@ -11,6 +11,13 @@ export const SCENES = {
   HUD: 'HudScene',
   GAME_OVER: 'GameOverScene',
   WIN: 'WinScene',
+  PAUSE: 'PauseScene',
+};
+
+// Pedidos de pausa del jugador (HUD, teclado, overlay) hacia el controlador de pausa (game.events).
+export const PAUSE_EVENTS = {
+  TOGGLE: 'pause:toggle',
+  RESUME: 'pause:resume',
 };
 
 // Claves del registry (estado global de la partida) y evento de la escena de juego.

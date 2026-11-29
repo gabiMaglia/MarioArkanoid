@@ -80,5 +80,10 @@ export function createInputIntent({ paddleMinX, paddleMaxX, keySpeed, followLerp
     maxX = max;
   }
 
-  return { update, setLimits };
+  /** Tras reanudar con P/ESC: esa misma pulsacion (aun apretada) no debe volver a pausar. */
+  function holdPause() {
+    prevPause = true;
+  }
+
+  return { update, setLimits, holdPause };
 }

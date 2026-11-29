@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { FONT_FAMILY, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants.js';
+import { FONT_FAMILY, GAME_HEIGHT, GAME_WIDTH, PAUSE_EVENTS, SCENES } from '../config/constants.js';
 import { canFullscreen, toggleFullscreen } from '../platform/index.js';
 import { GameState } from '../systems/GameState.js';
 import { uiGuard } from '../systems/uiGuard.js';
@@ -18,7 +18,8 @@ export default class HudScene extends Phaser.Scene {
     this.levelText = this.add.text(346, 16, '', style('#ffffaa'));
     this.scoreText = this.add.text(646, 16, '', style('#220000'));
     this.refresh();
-    this.addFullscreenButton(style);
+    const fullscreen = this.addFullscreenButton(style);
+    this.addPauseButton(style, fullscreen);
 
     const events = this.registry.events;
     events.on('changedata', this.refresh, this);
@@ -30,18 +31,31 @@ export default class HudScene extends Phaser.Scene {
     });
   }
 
-  // Solo si el navegador lo permite (iPhone Safari no): texto simple, sin arte nuevo.
-  addFullscreenButton(style) {
-    if (!canFullscreen(this.game)) return;
+  // Boton de texto (sin arte) abajo a la derecha; el toque no llega a la paleta.
+  addTextButton(style, label, right, onPress) {
     const button = this.add
-      .text(GAME_WIDTH - 8, GAME_HEIGHT - 6, '[ Fullscreen ]', { ...style('#ffffff'), fontSize: '14px' })
+      .text(right, GAME_HEIGHT - 6, label, { ...style('#ffffff'), fontSize: '14px' })
       .setOrigin(1, 1)
       .setAlpha(0.7)
       .setInteractive({ useHandCursor: true });
     button.on('pointerdown', (pointer) => {
       uiGuard.claim(pointer.id);
-      toggleFullscreen(this.game);
+      onPress();
     });
+    return button;
+  }
+
+  // Solo si el navegador lo permite (iPhone Safari no).
+  addFullscreenButton(style) {
+    if (!canFullscreen(this.game)) return null;
+    return this.addTextButton(style, '[ Fullscreen ]', GAME_WIDTH - 8, () => toggleFullscreen(this.game));
+  }
+
+  addPauseButton(style, fullscreen) {
+    const right = fullscreen ? fullscreen.x - fullscreen.displayWidth - 12 : GAME_WIDTH - 8;
+    this.pauseButton = this.addTextButton(style, '[ Pausa ]', right, () =>
+      this.game.events.emit(PAUSE_EVENTS.TOGGLE),
+    );
   }
 
   refresh() {

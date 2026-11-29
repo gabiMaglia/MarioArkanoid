@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BALL, PADDLE, POWERUPS, SCENES, TIMING } from '../config/constants.js';
+import { BALL, PADDLE, PAUSE_EVENTS, POWERUPS, SCENES, TIMING } from '../config/constants.js';
 import { speedFor } from '../systems/speed.js';
 import { LEVELS } from '../data/levels.js';
 import Ball from '../objects/Ball.js';
@@ -67,6 +67,11 @@ export default class GameScene extends Phaser.Scene {
 
   update(time, delta) {
     const intent = this.controls.update(delta, this.paddle);
+    if (intent.pause) {
+      // El controlador pausa esta escena; no seguimos con un frame a medias.
+      this.game.events.emit(PAUSE_EVENTS.TOGGLE);
+      return;
+    }
     this.paddle.setX(intent.targetX);
     this.obstacles.forEach((obstacle) => obstacle.update?.(delta));
     this.powerUps.tick(this.time.now);

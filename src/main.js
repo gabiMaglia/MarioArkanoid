@@ -7,8 +7,9 @@ import GameScene from './scenes/GameScene.js';
 import HudScene from './scenes/HudScene.js';
 import GameOverScene from './scenes/GameOverScene.js';
 import WinScene from './scenes/WinScene.js';
+import PauseScene from './scenes/PauseScene.js';
 import { initPlatform } from './platform/index.js';
-import { SCENES } from './config/constants.js';
+import { createPauseController } from './systems/pauseController.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -17,7 +18,7 @@ const config = {
   parent: 'container',
   banner: false,
   backgroundColor: '#000000',
-  scene: [BootScene, PreloadScene, MenuScene, GameScene, HudScene, GameOverScene, WinScene],
+  scene: [BootScene, PreloadScene, MenuScene, GameScene, HudScene, GameOverScene, WinScene, PauseScene],
   physics: { default: 'arcade' },
   scale: {
     mode: Phaser.Scale.FIT,
@@ -27,23 +28,13 @@ const config = {
 
 const game = new Phaser.Game(config);
 
-// Orientacion vertical / pestana oculta: pausa la partida; al volver pide un toque para seguir.
+// Pausa unificada (usuario, rotacion, pestaña oculta): ver systems/pauseState.js.
 // Resolucion: factor 1 por ahora (resolutionFactor existe en platform pero no se usa; sin zoom por DPR).
-let pausedByPlatform = false;
-initPlatform(game, {
-  onPause: () => {
-    pausedByPlatform = game.scene.isActive(SCENES.GAME);
-    if (pausedByPlatform) game.scene.pause(SCENES.GAME);
-    game.sound.pauseAll();
-  },
-  onResume: () => {
-    if (pausedByPlatform) game.scene.resume(SCENES.GAME);
-    pausedByPlatform = false;
-    game.sound.resumeAll();
-  },
-});
+const pause = createPauseController(game);
+initPlatform(game, { onPortrait: pause.onPortrait, onHidden: pause.onHidden });
 
 // Gancho para la prueba de humo: solo en desarrollo o con ?debug=1.
 if (import.meta.env.DEV || new URLSearchParams(window.location.search).has('debug')) {
   window.__game = game;
+  window.__pause = pause.state;
 }

@@ -1,31 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nextMode, onTap, dprFactor } from '../src/platform/pauseLogic.js';
+import { dprFactor } from '../src/platform/pauseLogic.js';
 import { resolutionConfig } from '../src/platform/resolution.js';
-
-test('vertical o pestaña oculta pausan', () => {
-  assert.equal(nextMode('playing', { portrait: true, hidden: false }), 'paused');
-  assert.equal(nextMode('playing', { portrait: false, hidden: true }), 'paused');
-});
-
-test('al despejarse la causa espera un tap, no reanuda solo', () => {
-  assert.equal(nextMode('paused', { portrait: false, hidden: false }), 'awaiting-tap');
-});
-
-test('sigue pausado si queda alguna causa', () => {
-  assert.equal(nextMode('paused', { portrait: true, hidden: false }), 'paused');
-  assert.equal(nextMode('awaiting-tap', { portrait: false, hidden: true }), 'paused');
-});
-
-test('jugando en horizontal no cambia', () => {
-  assert.equal(nextMode('playing', { portrait: false, hidden: false }), 'playing');
-});
-
-test('solo el tap reanuda', () => {
-  assert.equal(onTap('awaiting-tap'), 'playing');
-  assert.equal(onTap('paused'), 'paused');
-  assert.equal(onTap('playing'), 'playing');
-});
 
 test('dprFactor topa en 2 y tolera basura', () => {
   assert.equal(dprFactor(1), 1);
