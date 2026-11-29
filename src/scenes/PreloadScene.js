@@ -32,14 +32,14 @@ export default class PreloadScene extends Phaser.Scene {
     const frame = this.add.rectangle(x - BAR.pad, y - BAR.pad, BAR.width + BAR.pad * 2, BAR.height + BAR.pad * 2, 0x222222).setOrigin(0);
     const fill = this.add.rectangle(x, y, 0, BAR.height, 0xffaa00).setOrigin(0);
     const label = this.add
-      .text(GAME_WIDTH / 2, y - 36, 'Loading...', { fontFamily: FONT_FAMILY, fontSize: '20px', color: '#ffffff' })
+      .text(GAME_WIDTH / 2, y - 36, 'Cargando...', { fontFamily: FONT_FAMILY, fontSize: '20px', color: '#ffffff' })
       .setOrigin(0.5);
 
     this.load.on('progress', (value) => {
       fill.width = BAR.width * value;
     });
     this.load.on('loaderror', (file) => {
-      label.setText('Could not load ' + file.key);
+      label.setText('No se pudo cargar ' + file.key);
     });
     this.load.once('complete', () => {
       frame.destroy();
