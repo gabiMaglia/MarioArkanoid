@@ -20,19 +20,19 @@ export default class WinScene extends Phaser.Scene {
     const center = GAME_WIDTH / 2;
 
     this.add
-      .text(center, 150, 'YOU WIN!', { fontFamily: FONT_FAMILY, fontSize: '56px', color: '#ffdd44' })
+      .text(center, 150, 'GANASTE!', { fontFamily: FONT_FAMILY, fontSize: '56px', color: '#ffdd44' })
       .setOrigin(0.5);
     this.add
-      .text(center, 250, `Score: ${this.state.score}`, { fontFamily: FONT_FAMILY, fontSize: '24px', color: '#ffffff' })
+      .text(center, 250, `Puntos: ${this.state.score}`, { fontFamily: FONT_FAMILY, fontSize: '24px', color: '#ffffff' })
       .setOrigin(0.5);
-    const best = this.isRecord ? 'New record!' : `Best: ${this.state.highScore}`;
+    const best = this.isRecord ? 'Nuevo record!' : `Record: ${this.state.highScore}`;
     this.add.text(center, 290, best, { fontFamily: FONT_FAMILY, fontSize: '20px', color: '#ffffaa' }).setOrigin(0.5);
 
     this.options = new OptionList(this, {
       selectorKey: 'selector',
       selectorX: 270,
       color: '#ffffff',
-      items: [{ label: 'BACK TO MENU', x: 320, y: 380, onSelect: () => this.returnToMenu() }],
+      items: [{ label: 'VOLVER AL MENU', x: 320, y: 380, onSelect: () => this.returnToMenu() }],
     });
   }
 

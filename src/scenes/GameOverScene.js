@@ -20,7 +20,7 @@ export default class GameOverScene extends Phaser.Scene {
     this.add.image(400, 92, 'gameOver');
 
     const style = { fontFamily: FONT_FAMILY, fontSize: '20px', color: '#ffffaa' };
-    this.add.text(400, 190, `Score: ${this.state.score}   Best: ${this.state.highScore}`, style).setOrigin(0.5);
+    this.add.text(400, 190, `Puntos: ${this.state.score}   Record: ${this.state.highScore}`, style).setOrigin(0.5);
 
     this.options = new OptionList(this, {
       selectorKey: 'selector',
@@ -28,8 +28,8 @@ export default class GameOverScene extends Phaser.Scene {
       color: '#774400',
       initial: 1,
       items: [
-        { label: 'RETURN TO MAIN :(', x: 290, y: 270, onSelect: () => this.returnToMenu() },
-        { label: 'RESTART LAST LEVEL!', x: 290, y: 320, onSelect: () => this.restartLevel() },
+        { label: 'VOLVER AL MENU', x: 290, y: 270, onSelect: () => this.returnToMenu() },
+        { label: 'REINTENTAR NIVEL', x: 290, y: 320, onSelect: () => this.restartLevel() },
       ],
     });
   }
