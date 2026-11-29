@@ -45,7 +45,9 @@ export default class GameScene extends Phaser.Scene {
 
     // Un unico sistema para monedas, bigUp y 1Up; su estado vive en GameState/registry.
     this.state.setPaddleWidthMul(1);
-    this.powerUps = createPowerUpManager({ state: this.state.asPowerUpState(), now: () => this.time.now });
+    // Reloj de juego propio: solo avanza en update(), asi la pausa no consume la duracion de bigUp.
+    this.playMs = 0;
+    this.powerUps = createPowerUpManager({ state: this.state.asPowerUpState(), now: () => this.playMs });
     this.pickups = new PowerUpPickups(this, this.paddle, (id) => this.onPickup(id));
 
     this.bricksBroken = 0;
@@ -74,7 +76,8 @@ export default class GameScene extends Phaser.Scene {
     }
     this.paddle.setX(intent.targetX);
     this.obstacles.forEach((obstacle) => obstacle.update?.(delta));
-    this.powerUps.tick(this.time.now);
+    this.playMs += delta;
+    this.powerUps.tick(this.playMs);
     this.paddle.setWidthMul(this.state.paddleWidthMul);
     this.pickups.update();
 

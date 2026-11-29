@@ -24,7 +24,8 @@ export const POWERUP_DEFS = {
     dropWeight: 15,
     durationMs: null,
     apply(state) {
-      state.lives = Math.min(LIVES_MAX, state.lives + 1);
+      // Nunca resta: si ya hay mas vidas que el tope (p. ej. por puntaje), no cambia.
+      state.lives = Math.max(state.lives, Math.min(LIVES_MAX, state.lives + 1));
     },
     revert() {},
   },

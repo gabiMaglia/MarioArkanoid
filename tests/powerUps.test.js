@@ -63,6 +63,13 @@ test('oneUp suma vida con tope', () => {
   assert.deepEqual(mgr.active(), []);
 });
 
+test('oneUp nunca resta vidas si ya se supera el tope', () => {
+  const { state, mgr } = setup();
+  state.lives = LIVES_MAX + 1;
+  mgr.collect('oneUp');
+  assert.equal(state.lives, LIVES_MAX + 1);
+});
+
 test('coin suma puntos', () => {
   const { state, mgr } = setup();
   mgr.collect('coin');

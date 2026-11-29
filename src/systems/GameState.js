@@ -1,4 +1,5 @@
 import { REGISTRY, RULES } from '../config/constants.js';
+import { LIVES_MAX } from './powerUps.js';
 
 const HIGH_SCORE_KEY = 'marioark.highscore';
 
@@ -97,7 +98,8 @@ export class GameState {
     }
     if (extra > 0) {
       this.store.set(REGISTRY.NEXT_LIFE_AT, threshold);
-      this.store.set(REGISTRY.LIVES, this.lives + extra);
+      // Mismo tope que el 1Up (LIVES_MAX); nunca baja vidas que ya se tenian.
+      this.store.set(REGISTRY.LIVES, Math.max(this.lives, Math.min(LIVES_MAX, this.lives + extra)));
     }
     return extra;
   }

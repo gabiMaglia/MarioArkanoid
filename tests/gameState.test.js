@@ -52,6 +52,13 @@ test('un salto grande cruza varios umbrales y da una vida por cada uno', () => {
   assert.equal(s.lives, 5);
 });
 
+test('las vidas por puntaje respetan el tope LIVES_MAX (5)', () => {
+  const s = make();
+  s.reset();
+  s.addScore(2000); // 5 umbrales: sin tope serian 8 vidas
+  assert.equal(s.lives, 5);
+});
+
 test('reintentar desde Game Over no regala vidas por umbrales ya cobrados', () => {
   const s = make();
   s.reset();
