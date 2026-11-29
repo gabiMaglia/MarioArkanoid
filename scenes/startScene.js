@@ -128,7 +128,7 @@ export default class StartScene extends Phaser.Scene {
         this.buttonSelector.y = this.position_Y[this.i];
         console.log(this.position_Y[this.i]);
       } 
-      else if (this.teclas.space.isDown) {
+      else if (Phaser.Input.Keyboard.JustDown(this.teclas.space)) {
         if (this.i === 2) {
           this.launchGame();
         }
