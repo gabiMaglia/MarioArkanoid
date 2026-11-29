@@ -1,37 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style type="text/css">
-        @font-face {
-            font-family: 'mario';
-            src: url('assets/fonts/SuperMario256.ttf');
-        }
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <title>Arkanoid Upgrade</title>
+    <meta name="description" content="Juego tipo Arkanoid para navegador y celular: rompé los ladrillos con la pelota y la paleta.">
+    <style>
         html, body {
+            height: 100%;
             margin: 0;
             padding: 0;
-            width: 100%;
-            height: 100%;
             overflow: hidden;
-            background-color: #000000;
+            overscroll-behavior: none;
+            background-color: #000;
         }
-
         #container {
-            width: 100%;
-            height: 100%;
+            position: fixed;
+            inset: 0;
         }
     </style>
-    
-    
-    <title>superMarioArk</title>
-  
 </head>
 <body>
     <div id="container"></div>
-    <script src="phaser.js"></script>
-    <script src="index.js" type="module"></script>
+    <script type="module" src="/src/main.js"></script>
 </body>
 </html>
