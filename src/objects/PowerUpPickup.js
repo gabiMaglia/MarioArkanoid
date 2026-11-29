@@ -45,7 +45,7 @@ export class PowerUpPickups {
 
   /** Llamar desde GameScene.update. */
   update() {
-    this.group.children.each((pickup) => {
+    this.group.getChildren().forEach((pickup) => {
       if (pickup.active && pickup.y > GAME_HEIGHT + pickup.displayHeight) this.recycle(pickup);
     });
   }

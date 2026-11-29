@@ -47,7 +47,6 @@ export default class GameScene extends Phaser.Scene {
     this.state.setPaddleWidthMul(1);
     this.powerUps = createPowerUpManager({ state: this.state.asPowerUpState(), now: () => this.time.now });
     this.pickups = new PowerUpPickups(this, this.paddle, (id) => this.onPickup(id));
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.pickups.destroy());
 
     this.bricksBroken = 0;
     this.ball.setSpeed(this.currentSpeed());
@@ -59,7 +58,7 @@ export default class GameScene extends Phaser.Scene {
     // Paredes del mundo: cuentan para el detector de trabas.
     const onWorldBounds = (body) => body === this.ball.body && this.ball.bounceOffWall();
     this.physics.world.on('worldbounds', onWorldBounds);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.physics.world.off('worldbounds', onWorldBounds));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.physics.world?.off('worldbounds', onWorldBounds));
 
     this.controls = new InputController(this, { bounds: level.bounds, keySpeed: PADDLE.SPEED });
 
