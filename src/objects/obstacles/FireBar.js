@@ -20,7 +20,12 @@ export default class FireBar {
 
     const zones = Array.from({ length: FIREBALLS }, () => scene.add.zone(x, y, BODY_RADIUS * 2, BODY_RADIUS * 2));
     this.bodies = scene.physics.add.group(zones, { immovable: true, allowGravity: false });
-    zones.forEach((zone) => zone.body.setCircle(BODY_RADIUS));
+    zones.forEach((zone) => {
+      zone.body.setCircle(BODY_RADIUS);
+      // La config del grupo no se aplica a hijos pasados como array: va explicito.
+      zone.body.setImmovable(true);
+      zone.body.allowGravity = false;
+    });
     this.zones = zones;
     this.syncBodies();
   }
