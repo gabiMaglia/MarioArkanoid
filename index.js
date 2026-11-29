@@ -28,4 +28,7 @@ const config = {
     }
   }
   
-  var game = new Phaser.Game(config);
+  // Sin esperar la fuente, el primer texto se dibuja con la fuente de respaldo
+  document.fonts.load('20px mario')
+    .catch(() => {})
+    .then(() => new Phaser.Game(config));
