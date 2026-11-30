@@ -4,6 +4,7 @@ import { BALL, PADDLE } from '../config/constants.js';
 import { reshapeAfterHit } from '../systems/ballRules.js';
 import { createStallDetector } from '../systems/antiStall.js';
 import { paddleBounce } from '../systems/bounce.js';
+import { playProcedural } from '../systems/proceduralSfx.js';
 
 export default class Ball extends Phaser.Physics.Arcade.Sprite {
   constructor(scene) {
@@ -53,6 +54,7 @@ export default class Ball extends Phaser.Physics.Arcade.Sprite {
     });
     this.stall.onContact();
     this.setVelocity(vx, vy);
+    playProcedural(this.scene, 'paddle');
   }
 
   /** Ladrillo: golpe con contacto (reinicia el detector de trabas). */
@@ -63,6 +65,7 @@ export default class Ball extends Phaser.Physics.Arcade.Sprite {
   /** Pared u obstaculo: cuenta para el detector de trabas. */
   bounceOffWall() {
     this.#reshape('wall');
+    playProcedural(this.scene, 'wall');
   }
 
   #reshape(kind) {
