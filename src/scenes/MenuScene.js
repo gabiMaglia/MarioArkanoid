@@ -47,7 +47,7 @@ export default class MenuScene extends Phaser.Scene {
     // Fuente del sistema (la del juego no tiene tildes ni ©); abajo del todo, lejos de los botones.
     this.add.text(400, 564, DISCLAIMER_SHORT, {
       fontFamily: 'sans-serif',
-      fontSize: '14px',
+      fontSize: '20px',
       color: '#ffffff',
       stroke: '#000000',
       strokeThickness: 3,
