@@ -1,10 +1,11 @@
-# DESACTIVADO DE HECHO: solo se dispara a mano (workflow_dispatch), nunca con push.
-# No se publica nada hasta que el PO resuelva el tema de propiedad intelectual
-# (el juego usa assets de Nintendo). Para activarlo hace falta ademas habilitar
-# Pages con fuente "GitHub Actions" en el repo y agregar el trigger que se decida.
+# Publica la version de portfolio ("Asi empezo todo", sin fines de lucro, con aviso de
+# derechos de Nintendo) en GitHub Pages en cada push a main, o a mano. El smoke test
+# corre antes de publicar: si falla, no se despliega.
 name: Deploy
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -83,7 +83,7 @@ El juego está pensado para el celular en horizontal.
 ## Deploy
 
 - `.github/workflows/ci.yml`: en cada push y pull request corre `npm ci`, `lint`, `build`, `test` y el smoke test (Chromium headless, con caché).
-- `.github/workflows/deploy.yml`: publica en GitHub Pages, pero **solo se dispara a mano** (`workflow_dispatch`); nunca con un push. Hace build, smoke test y despliegue. Para activarlo de verdad haría falta además habilitar Pages con fuente "GitHub Actions" y decidir el trigger.
+- `.github/workflows/deploy.yml`: publica en GitHub Pages (https://gabimaglia.github.io/MarioArkanoid/) en cada push a `main` o a mano (`workflow_dispatch`). Hace build, smoke test y despliegue; si el smoke falla, no se publica.
 
 El deploy solo se usa para la versión de portfolio descrita en la sección siguiente.
 
