@@ -3,6 +3,7 @@ import { FONT_FAMILY, SCENES } from '../config/constants.js';
 import { playSfx } from '../systems/audio.js';
 import OptionList from '../objects/OptionList.js';
 import { fadeTo } from '../systems/sceneTransition.js';
+import { DISCLAIMER_SHORT } from '../config/texts.js';
 import { GameState } from '../systems/GameState.js';
 
 export default class MenuScene extends Phaser.Scene {
@@ -42,6 +43,15 @@ export default class MenuScene extends Phaser.Scene {
       fontSize: '20px',
       color: '#442200',
     });
+
+    // Fuente del sistema (la del juego no tiene tildes ni ©); abajo del todo, lejos de los botones.
+    this.add.text(400, 564, DISCLAIMER_SHORT, {
+      fontFamily: 'sans-serif',
+      fontSize: '14px',
+      color: '#ffffff',
+      stroke: '#000000',
+      strokeThickness: 3,
+    }).setOrigin(0.5, 1);
   }
 
   update() {
