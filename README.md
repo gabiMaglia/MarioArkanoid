@@ -85,14 +85,18 @@ El juego está pensado para el celular en horizontal.
 - `.github/workflows/ci.yml`: en cada push y pull request corre `npm ci`, `lint`, `build`, `test` y el smoke test (Chromium headless, con caché).
 - `.github/workflows/deploy.yml`: publica en GitHub Pages, pero **solo se dispara a mano** (`workflow_dispatch`); nunca con un push. Hace build, smoke test y despliegue. Para activarlo de verdad haría falta además habilitar Pages con fuente "GitHub Actions" y decidir el trigger.
 
-No se debe ejecutar el deploy mientras siga pendiente lo de la sección siguiente.
+El deploy solo se usa para la versión de portfolio descrita en la sección siguiente.
 
 ## Assets y licencias
 
 Muchos de los assets actuales (imágenes, fuente, sonidos y logos en `public/assets/`) parecen ser de terceros, en particular de Nintendo, y no tenemos constancia de que haya permiso para usarlos. Existe un inventario interno de assets, mantenido fuera de este README, donde está pendiente revisar el origen y la licencia de cada uno.
 
-**El proyecto no debe publicarse (ni desplegarse, ni compartirse públicamente) hasta resolver este tema de propiedad intelectual.** Resolverlo puede implicar reemplazar assets y renombrar el proyecto.
+Decisión del autor: el juego no se vende ni se distribuye. Se publica solo como pieza de portfolio («Así empezó todo», su primer proyecto), sin fines de lucro y con el aviso legal de abajo. Los sonidos nuevos que se agregan son originales o CC0, nunca extraídos de juegos de Nintendo.
 
 ### Creditos
 
-Musica de los niveles (CC0, sin obligacion de atribucion; se acredita igual): *Happy Adventure (Loop)* de TinyWorlds, *Flowerbed Fields [Loop]* y *Sinister Abode* de Zane Little Music, todas de [OpenGameArt.org](https://opengameart.org). Detalle y fecha de verificacion en [ASSETS.md](ASSETS.md).
+Musica de los niveles (CC0, sin obligacion de atribucion; se acredita igual): *Happy Adventure (Loop)* de TinyWorlds, *Flowerbed Fields [Loop]* y *Sinister Abode* de Zane Little Music, todas de [OpenGameArt.org](https://opengameart.org). Detalle y fecha de verificacion en [ASSETS.md](ASSETS.md). Los efectos de ladrillo y rebote son originales, generados por codigo (Web Audio).
+
+## Aviso legal
+
+Proyecto personal sin fines de lucro, hecho con fines educativos y de portfolio. Mario, sus personajes, nombres, gráficos, fuentes y música son marcas registradas y propiedad de Nintendo (salvo lo indicado en Créditos). Este proyecto no está afiliado, patrocinado ni respaldado por Nintendo.

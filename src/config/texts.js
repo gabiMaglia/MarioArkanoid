@@ -9,3 +9,6 @@ export const HUD_TEXT = {
 };
 
 export const PAUSE_TEXT = 'PAUSA - toca o P para seguir';
+
+// Aviso de propiedad intelectual: se dibuja con fuente del sistema (lleva tildes y ©).
+export const DISCLAIMER_SHORT = 'Mario y sus personajes son © Nintendo. Proyecto sin fines de lucro.';
