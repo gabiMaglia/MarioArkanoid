@@ -63,6 +63,11 @@ export default class GameScene extends Phaser.Scene {
     this.physics.world.on('worldbounds', onWorldBounds);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.physics.world?.off('worldbounds', onWorldBounds));
 
+    // Musica del nivel: solo si esta activada; se destruye al salir (sin pistas duplicadas).
+    this.music = this.sound.add(level.music, { loop: true, volume: 0.09 });
+    if (this.state.musicOn) this.music.play();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.music.destroy());
+
     this.controls = new InputController(this, { bounds: level.bounds, keySpeed: PADDLE.SPEED });
 
     if (!this.scene.isActive(SCENES.HUD)) this.scene.launch(SCENES.HUD);

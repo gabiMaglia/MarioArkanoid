@@ -46,3 +46,9 @@ test('la grilla de cada nivel entra en el area de juego', () => {
     assert.ok(right <= level.bounds.x + level.bounds.width);
   }
 });
+
+test('cada nivel tiene musica de fondo registrada en AUDIO', async () => {
+  const { AUDIO } = await import('../src/config/assets.js');
+  for (const level of LEVELS) assert.ok(AUDIO[level.music], `falta AUDIO.${level.music}`);
+  assert.equal(new Set(LEVELS.map((l) => l.music)).size, LEVELS.length);
+});

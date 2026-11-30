@@ -92,3 +92,7 @@ No se debe ejecutar el deploy mientras siga pendiente lo de la sección siguient
 Muchos de los assets actuales (imágenes, fuente, sonidos y logos en `public/assets/`) parecen ser de terceros, en particular de Nintendo, y no tenemos constancia de que haya permiso para usarlos. Existe un inventario interno de assets, mantenido fuera de este README, donde está pendiente revisar el origen y la licencia de cada uno.
 
 **El proyecto no debe publicarse (ni desplegarse, ni compartirse públicamente) hasta resolver este tema de propiedad intelectual.** Resolverlo puede implicar reemplazar assets y renombrar el proyecto.
+
+### Creditos
+
+Musica de los niveles (CC0, sin obligacion de atribucion; se acredita igual): *Happy Adventure (Loop)* de TinyWorlds, *Flowerbed Fields [Loop]* y *Sinister Abode* de Zane Little Music, todas de [OpenGameArt.org](https://opengameart.org). Detalle y fecha de verificacion en [ASSETS.md](ASSETS.md).

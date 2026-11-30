@@ -36,6 +36,9 @@ export const SPRITESHEETS = {
 
 export const AUDIO = {
   menuMusic: 'sounds/startMenuMusic.mp3',
+  level1Music: 'sounds/level1Music.mp3',
+  level2Music: 'sounds/level2Music.mp3',
+  level3Music: 'sounds/level3Music.mp3',
   coin: 'sounds/coin.mp3',
   ballLost: 'sounds/ballLost.mp3',
 };
