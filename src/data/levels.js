@@ -1,6 +1,7 @@
 import { OBSTACLE_TYPES as T } from './obstacleTypes.js';
 
 // Cada nivel es solo datos: agregar uno nuevo no toca codigo.
+//   music:      clave de AUDIO con la musica de fondo en loop
 //   background: textura y posicion del fondo (recortada a la zona visible de 800x600)
 //   paddle:     textura y ajustes visuales de la paleta
 //   bounds:     area de juego de la fisica (el borde inferior siempre queda abierto)
@@ -13,6 +14,7 @@ const CELL = { cellW: 66, cellH: 44 };
 
 export const LEVELS = [
   {
+    music: 'level1Music',
     background: { key: 'bgLevel1', x: 400, y: 300 },
     paddle: { key: 'paddle1' },
     bounds: FULL_SCREEN,
@@ -24,6 +26,7 @@ export const LEVELS = [
     ],
   },
   {
+    music: 'level2Music',
     background: { key: 'bgLevel2', x: 400, y: 300 },
     paddle: { key: 'paddle2', scale: 0.5, flipY: true, alpha: 0.85 },
     // Las nubes de los bordes son decorado; la fisica usa estos limites (T-020 los refinara).
@@ -44,6 +47,7 @@ export const LEVELS = [
     ],
   },
   {
+    music: 'level3Music',
     background: { key: 'bgLevel3', x: 400, y: 292 },
     paddle: { key: 'paddle1' },
     bounds: FULL_SCREEN,
