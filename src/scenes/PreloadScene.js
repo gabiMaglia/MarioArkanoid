@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { ANIMS, AUDIO, IMAGES, SPRITESHEETS } from '../config/assets.js';
 import { FONT_FAMILY, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants.js';
+import { LEVELS } from '../data/levels.js';
+import { audioToPreload } from '../systems/musicPlan.js';
 import { warmBatchShaders } from '../systems/shaderWarmup.js';
 
 const BAR = { width: 320, height: 28, pad: 4 };
@@ -19,7 +21,8 @@ export default class PreloadScene extends Phaser.Scene {
     for (const [key, { url, ...frameConfig }] of Object.entries(SPRITESHEETS)) {
       this.load.spritesheet(key, url, frameConfig);
     }
-    for (const [key, url] of Object.entries(AUDIO)) this.load.audio(key, url);
+    // La musica de los niveles 2+ se pide en diferido desde GameScene (pesa ~380 KB c/u).
+    for (const [key, url] of audioToPreload(AUDIO, LEVELS)) this.load.audio(key, url);
   }
 
   create() {

@@ -12,6 +12,8 @@ import { createPowerUpManager, rollDrop } from '../systems/powerUps.js';
 import { InputController } from '../systems/InputController.js';
 import { GameState } from '../systems/GameState.js';
 import { playSfx } from '../systems/audio.js';
+import { AUDIO } from '../config/assets.js';
+import { musicAction, prefetchKey, shouldStartLoaded } from '../systems/musicPlan.js';
 import { playProcedural } from '../systems/proceduralSfx.js';
 import { STATES, afterBallLost, afterLevelClear, createStateMachine } from '../systems/levelFlow.js';
 
@@ -64,14 +66,54 @@ export default class GameScene extends Phaser.Scene {
     this.physics.world.on('worldbounds', onWorldBounds);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.physics.world?.off('worldbounds', onWorldBounds));
 
-    // Musica del nivel: solo si esta activada; se destruye al salir (sin pistas duplicadas).
-    this.music = this.sound.add(level.music, { loop: true, volume: 0.09 });
-    if (this.state.musicOn) this.music.play();
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.music.destroy());
+    this.startLevelMusic(level.music);
+    this.prefetchNextMusic();
+    if (this.load.list.size > 0) this.load.start();
 
     this.controls = new InputController(this, { bounds: level.bounds, keySpeed: PADDLE.SPEED });
 
     if (!this.scene.isActive(SCENES.HUD)) this.scene.launch(SCENES.HUD);
+  }
+
+  // Musica del nivel: si la pista aun no esta en cache el nivel arranca mudo y suena al terminar la carga.
+  startLevelMusic(key) {
+    const action = musicAction({ cached: this.cache.audio.exists(key), musicOn: this.state.musicOn });
+    if (action === 'play') this.playMusic(key);
+    if (action === 'load') {
+      this.queueAudio(key, () => {
+        const ok = shouldStartLoaded({
+          alive: this.sys.isActive() || this.sys.isPaused(),
+          sameLevel: LEVELS[this.levelNumber - 1].music === key,
+          musicOn: this.state.musicOn,
+        });
+        if (ok && !this.music) this.playMusic(key);
+      });
+    }
+    // Se destruye al salir (sin pistas duplicadas).
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.music?.destroy();
+      this.music = null;
+    });
+  }
+
+  playMusic(key) {
+    this.music = this.sound.add(key, { loop: true, volume: 0.09 });
+    this.music.play();
+    // Si empieza a sonar con el juego en pausa, queda pausada hasta el resume.
+    if (this.sys.isPaused()) this.music.pause();
+  }
+
+  prefetchNextMusic() {
+    const key = prefetchKey(LEVELS, this.levelNumber, (k) => this.cache.audio.exists(k));
+    if (key) this.queueAudio(key);
+  }
+
+  // Encola la pista en el Loader de la escena (se resetea y pierde listeners en SHUTDOWN, cancelando lo pendiente).
+  // Sin red solo falla esa pista: el juego sigue sin ella.
+  queueAudio(key, onDone) {
+    this.load.setPath('assets/');
+    this.load.audio(key, AUDIO[key]);
+    if (onDone) this.load.once(`filecomplete-audio-${key}`, onDone);
   }
 
   update(time, delta) {
