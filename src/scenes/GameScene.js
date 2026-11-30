@@ -12,6 +12,7 @@ import { createPowerUpManager, rollDrop } from '../systems/powerUps.js';
 import { InputController } from '../systems/InputController.js';
 import { GameState } from '../systems/GameState.js';
 import { playSfx } from '../systems/audio.js';
+import { playProcedural } from '../systems/proceduralSfx.js';
 import { STATES, afterBallLost, afterLevelClear, createStateMachine } from '../systems/levelFlow.js';
 
 // Una sola escena para todos los niveles: el contenido sale de data/levels.js.
@@ -100,6 +101,7 @@ export default class GameScene extends Phaser.Scene {
     if (!this.flow.is(STATES.PLAYING)) return;
     this.ball.bounceOffBrick();
     const broken = this.bricks.hit(brick);
+    playProcedural(this, broken ? 'brickBreak' : 'brickHit');
     if (!broken) return;
     this.bricksBroken += 1;
     this.ball.setSpeed(this.currentSpeed());
